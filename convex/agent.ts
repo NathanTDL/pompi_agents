@@ -1047,6 +1047,18 @@ function toolsFor(run: Run, o: { vision: boolean; session: Session | null; abort
         return said(r.message, r.ok ? {} : { isError: true });
       },
     ),
+    tool(
+      "read_item",
+      "Read a note in full",
+      "Read one thing on the board in full, by its id: long notes, lists and cards are cut short everywhere else (nearby, look_at_board). Read it before working from it, and never ask the team to paste what's already on the board.",
+      { type: "object", properties: { id: { type: "string", description: "Its id (from look_at_board, or as given nearby)" } }, required: ["id"] },
+      async (a: { id: string }) => {
+        const it = await run.ctx.runQuery(internal.tidy.read, { boardId: run.boardId, id: String(a.id ?? "") });
+        if (!it) throw new ToolError("Nothing on the board has that id. Use look_at_board for the ids.");
+        await say(run, run.home, "thinking", `Reading ${it.label}`);
+        return said(it.text.length > 40_000 ? `${it.text.slice(0, 40_000)}\n…(the rest is cut: it's very long)` : it.text || "(It has no writing.)");
+      },
+    ),
   );
 
   if (!run.routine)

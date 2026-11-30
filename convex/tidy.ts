@@ -363,3 +363,21 @@ export const remove = internalMutation({
     return n;
   },
 });
+
+/** One item's writing in full, by id (agent.ts: read_item), for long notes the board view cuts short. */
+export const read = internalQuery({
+  args: { boardId: v.id("boards"), id: v.string() },
+  handler: async (ctx, { boardId, id }) => {
+    const k = id.trim().replace(/^\[|\]$/g, "").toLowerCase();
+    if (k.length < 4) return null;
+    const all = await ctx.db
+      .query("items")
+      .withIndex("by_board", (q) => q.eq("boardId", boardId))
+      .collect();
+    const it = all.find((x) => x.cid.toLowerCase().startsWith(k));
+    if (!it) return null;
+    const p = (it.props ?? {}) as { text?: string; title?: string; body?: string; to?: string };
+    const text = [p.title ? `Title: ${p.title}` : "", p.to ? `To: ${p.to}` : "", String(p.body ?? p.text ?? "")].filter(Boolean).join("\n");
+    return { label: label(it).replace(/^\[[^\]]+\] /, "").slice(0, 60), text };
+  },
+});

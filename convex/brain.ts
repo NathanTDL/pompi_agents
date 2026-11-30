@@ -152,7 +152,8 @@ export const context = internalQuery({
       .filter((x) => x.words)
       .sort((a, b) => a.d - b.d)
       .slice(0, 30)
-      .map((x) => `- ${x.words}`)
+      // Cut short here: say so, and how to read the rest.
+      .map((x) => `- ${x.words}${cut(x.it) ? `… (cut: ${describe(x.it, Infinity).length} characters in all; read_item "${x.it.cid.slice(0, 8)}" for all of it)` : ""}`)
       .join("\n");
     // What it points at (joined by an arrow or line), or else the closest writing: in full, as they wrote it, for "improve this", "rewrite it".
     const joined = new Set(all.filter((it) => it.kind === "connector").flatMap((it) => (it.props?.from?.id === request.itemId ? [it.props?.to?.id] : it.props?.to?.id === request.itemId ? [it.props?.from?.id] : [])));
@@ -160,9 +161,18 @@ export const context = internalQuery({
       .filter((it) => it.cid !== request.itemId && it.kind !== "connector" && it.kind !== "reply" && describe(it))
       .sort((a, b) => Math.hypot(a.x + a.w / 2 - cx, a.y + a.h / 2 - cy) - Math.hypot(b.x + b.w / 2 - cx, b.y + b.h / 2 - cy));
     const pointed = closest.filter((it) => joined.has(it.cid));
-    const focus = (pointed.length ? pointed : closest.slice(0, 1))
-      .slice(0, 4)
-      .map((it) => describe(it, 8000))
+    // …and any long writing close by (a list of leads, a pasted doc): "send these" means it.
+    const long = closest.slice(0, 6).filter((it) => it.kind !== "card" && describe(it, Infinity).length > 600);
+    let room = FOCUS_MAX;
+    const focus = [...new Set([...(pointed.length ? pointed : closest.slice(0, 1)).slice(0, 4), ...long])]
+      .map((it) => {
+        if (room <= 0) return "";
+        const words = describe(it, Infinity);
+        const shown = words.length > room ? `${words.slice(0, room)}… (cut: read_item "${it.cid.slice(0, 8)}" for the rest)` : words;
+        room -= words.length;
+        return shown;
+      })
+      .filter(Boolean)
       .join("\n\n");
     const board = await ctx.db.get(request.boardId);
     const ownerId = board?.ownerId ?? "";
@@ -182,6 +192,12 @@ export const context = internalQuery({
     return { request, item, agents, nearby, focus, states, ownerId, approvals: board?.approvals ?? "ask", recent };
   },
 });
+
+/** The most of the board's writing an agent is given in full up front (the rest it reads with read_item). */
+const FOCUS_MAX = 30_000;
+
+/** Its writing is longer than the board's short view of it. */
+const cut = (it: Doc<"items">) => describe(it, Infinity).replace(/\s+/g, " ").length > describe(it).length + 1;
 
 function describe(it: Doc<"items">, max = 280): string {
   const p = it.props ?? {};
@@ -494,7 +510,7 @@ export const answerQuestions = mutation({
     const agent = await ctx.db.get(p.agentId);
     if (!agent) throw new ConvexError("This agent isn't on the board any more");
     const first = p.requestId ? await ctx.db.get(p.requestId) : null;
-    const qa = p.questions.map((x, i) => ({ q: x.q, a: (answers[i] ?? "").trim().slice(0, 1000) }));
+    const qa = p.questions.map((x, i) => ({ q: x.q, a: (answers[i] ?? "").trim().slice(0, MAX_TEXT) }));
     if (!skip && !qa.some((x) => x.a)) throw new ConvexError("Answer at least one question, or tell them to go ahead");
     const now = Date.now();
     await ctx.db.patch(item._id, { props: { ...item.props, questions: qa, answered: true, answeredBy: me.name, skipped: !!skip }, updatedAt: now });
@@ -506,7 +522,7 @@ export const answerQuestions = mutation({
     ]
       .filter(Boolean)
       .join("\n\n")
-      .slice(0, 6000);
+      .slice(0, MAX_TEXT * 2);
     const id = await ctx.db.insert("requests", { boardId, itemId, text, by: me.userId, byName: me.name, status: "working", agentId: agent._id, note: "Answered its questions", updatedAt: now });
     await ctx.scheduler.runAfter(0, internal.agent.run, { requestId: id });
     await track(ctx, "questions_answered", me.userId, { boardId, skipped: !!skip, answered: qa.filter((x) => x.a).length, asked: qa.length });
