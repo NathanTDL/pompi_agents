@@ -101,6 +101,8 @@ export default defineSchema({
     model: v.optional(v.string()),
     /** Its own notes from its work (agents.ts): one note a line, kept short. */
     memory: v.optional(v.string()),
+    /** The board owner's connected tool servers it may use (connections, by id: mcp.ts). */
+    skills: v.optional(v.array(v.string())),
     createdBy: v.string(),
     updatedAt: v.number(),
   })
@@ -228,6 +230,27 @@ export default defineSchema({
    * Someone's own API key for a model provider (models.ts), encrypted. The
    * agents on the boards they own use it.
    */
+  /**
+   * Tool servers someone connected (MCP over HTTP, mcp.ts), for the agents on
+   * the boards they own: like connecting treg.to to Claude Code. `sealed`: its
+   * auth header's value, encrypted as model keys are. `tools`: what it offered
+   * when last checked, each tool's input schema as JSON text.
+   */
+  connections: defineTable({
+    userId: v.string(),
+    name: v.string(),
+    url: v.string(),
+    header: v.optional(v.string()),
+    sealed: v.optional(v.string()),
+    last4: v.optional(v.string()),
+    /** Tools that change something or cost money wait for the team's OK (the board's setting decides how). */
+    ask: v.boolean(),
+    instructions: v.optional(v.string()),
+    tools: v.array(v.object({ name: v.string(), description: v.string(), schema: v.string(), readOnly: v.boolean() })),
+    error: v.optional(v.string()),
+    updatedAt: v.number(),
+  }).index("by_user", ["userId"]),
+
   modelKeys: defineTable({
     userId: v.string(),
     provider: v.string(),

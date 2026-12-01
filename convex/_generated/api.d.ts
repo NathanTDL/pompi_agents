@@ -28,6 +28,7 @@ import type * as http from "../http.js";
 import type * as items from "../items.js";
 import type * as lib from "../lib.js";
 import type * as links from "../links.js";
+import type * as mcp from "../mcp.js";
 import type * as memory from "../memory.js";
 import type * as models from "../models.js";
 import type * as orgo from "../orgo.js";
@@ -69,6 +70,7 @@ declare const fullApi: ApiFromModules<{
   items: typeof items;
   lib: typeof lib;
   links: typeof links;
+  mcp: typeof mcp;
   memory: typeof memory;
   models: typeof models;
   orgo: typeof orgo;

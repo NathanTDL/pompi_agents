@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useAction, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
-import { Brain, Check, Globe, LoaderCircle, Mail, MonitorSmartphone, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
+import { Brain, Check, Globe, LoaderCircle, Mail, MonitorSmartphone, Plug, Plus, RefreshCw, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import { track } from "@/lib/analytics";
@@ -14,7 +14,7 @@ import type { Agent } from "./agents-panel";
 import { ModelPicker } from "./model-picker";
 import { Pom } from "./pom";
 
-export type AgentDraft = { name: string; role: string; color: string; emoji: string; instructions: string; tools: string[]; model?: string };
+export type AgentDraft = { name: string; role: string; color: string; emoji: string; instructions: string; tools: string[]; model?: string; skills?: string[] };
 
 export const AGENT_COLORS = ["#7B4DFF", "#14AE5C", "#FF24BD", "#FF8A00", "#0D99FF", "#F24822", "#0FA394", "#E0A100"];
 
@@ -120,7 +120,7 @@ function AgentForm({ boardId, agent, draft, onClose }: { boardId: Id<"boards">; 
       setDeleting(null);
     }
   };
-  const [f, setF] = React.useState<AgentDraft>(() => (agent ? { name: agent.name, role: agent.role, color: agent.color, emoji: agent.emoji, instructions: agent.instructions, tools: agent.tools, model: agent.model ?? "" } : { ...BLANK, ...draft }));
+  const [f, setF] = React.useState<AgentDraft>(() => (agent ? { name: agent.name, role: agent.role, color: agent.color, emoji: agent.emoji, instructions: agent.instructions, tools: agent.tools, model: agent.model ?? "", skills: agent.skills } : { ...BLANK, ...draft }));
   const [saving, setSaving] = React.useState(false);
   const set = (patch: Partial<AgentDraft>) => setF((prev) => ({ ...prev, ...patch }));
 
@@ -132,7 +132,7 @@ function AgentForm({ boardId, agent, draft, onClose }: { boardId: Id<"boards">; 
     }
     setSaving(true);
     // Only the agent's own fields: a preset also carries its blurb for the list.
-    const fields = { name: f.name, role: f.role, color: f.color, emoji: f.emoji, instructions: f.instructions, tools: f.tools, model: f.model ?? "" };
+    const fields = { name: f.name, role: f.role, color: f.color, emoji: f.emoji, instructions: f.instructions, tools: f.tools, model: f.model ?? "", skills: f.skills ?? [] };
     try {
       if (agent) {
         await update({ agentId: agent._id, ...fields });
@@ -230,7 +230,7 @@ function AgentForm({ boardId, agent, draft, onClose }: { boardId: Id<"boards">; 
                   <button
                     key={p.role}
                     type="button"
-                    onClick={() => setF((prev) => ({ name: p.name, role: p.role, color: p.color, emoji: p.emoji, instructions: p.instructions, tools: p.tools, model: prev.model }))}
+                    onClick={() => setF((prev) => ({ name: p.name, role: p.role, color: p.color, emoji: p.emoji, instructions: p.instructions, tools: p.tools, model: prev.model, skills: prev.skills }))}
                     className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition-all ${on ? "border-transparent text-white" : "border-line text-ink-2 hover:border-black/20"}`}
                     style={on ? { background: p.color } : undefined}
                   >
@@ -320,6 +320,8 @@ function AgentForm({ boardId, agent, draft, onClose }: { boardId: Id<"boards">; 
           <p className="mt-2 text-[11.5px] text-muted">You&apos;ll connect each app once, the first time an agent needs it.</p>
         </div>
 
+        <Skills boardId={boardId} value={f.skills ?? []} onChange={(skills) => set({ skills })} />
+
         <div className="mt-4">
           <p className="flex items-center justify-between text-[12.5px] font-semibold text-ink-2">
             <span className="flex items-center gap-1.5">
@@ -403,6 +405,200 @@ function Approvals({ boardId }: { boardId: Id<"boards"> }) {
       <p className="mt-1.5 text-[11.5px] text-muted">
         {mode.blurb}
         {a.isOwner ? "" : " Only the board's owner can change this."}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Skills: tool servers the board's owner connected (MCP, like treg.to in
+ * Claude Code), and which of them this agent may use. Only the owner connects
+ * them and gives them out; everyone else sees what the agent has.
+ */
+function Skills({ boardId, value, onChange }: { boardId: Id<"boards">; value: string[]; onChange: (v: string[]) => void }) {
+  const data = useQuery(api.mcp.forBoard, { boardId });
+  const refresh = useAction(api.mcp.refresh);
+  const setAsk = useMutation(api.mcp.setAsk);
+  const remove = useMutation(api.mcp.remove);
+  const [adding, setAdding] = React.useState(false);
+  const [busy, setBusy] = React.useState<string | null>(null);
+  if (!data) return null;
+  const { isOwner, connections } = data;
+  const shown = isOwner ? connections : connections.filter((c) => value.includes(c._id));
+  if (!isOwner && !shown.length) return null;
+  const fail = (e: unknown, fallback: string) => toast.error(e instanceof ConvexError ? String(e.data) : fallback);
+
+  return (
+    <div className="mt-4">
+      <p className="flex items-center justify-between text-[12.5px] font-semibold text-ink-2">
+        <span className="flex items-center gap-1.5">
+          <Plug className="size-3.5 text-muted" /> Skills
+        </span>
+        <span className="font-normal text-muted">Tool servers it can use (MCP)</span>
+      </p>
+      <div className="mt-2 space-y-1.5">
+        {shown.map((c) => {
+          const on = value.includes(c._id);
+          const acts = c.tools.filter((t) => !t.readOnly).length;
+          return (
+            <div key={c._id} className={`flex items-center gap-2.5 rounded-xl bg-white px-2.5 py-2 transition-all ${on ? "shadow-[0_0_0_1.5px_#16151A]" : "ring-1 ring-black/[0.08]"}`}>
+              <button
+                type="button"
+                disabled={!isOwner}
+                aria-pressed={on}
+                onClick={() => onChange(on ? value.filter((x) => x !== c._id) : [...value, c._id])}
+                className="flex min-w-0 flex-1 items-center gap-2.5 text-left disabled:cursor-default"
+              >
+                <span className={`relative flex size-9 shrink-0 items-center justify-center rounded-[10px] text-[14px] font-bold ${on ? "bg-ink text-white" : "bg-[#F4F3F7] text-ink-2"}`}>
+                  {c.name[0]?.toUpperCase()}
+                  {on ? (
+                    <span className="absolute -top-1.5 -right-1.5 flex size-4 animate-pop items-center justify-center rounded-full bg-ink text-white ring-2 ring-white">
+                      <Check className="size-2.5" strokeWidth={3.5} />
+                    </span>
+                  ) : null}
+                </span>
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block truncate text-[12.5px] font-semibold">{c.name}</span>
+                  <span className={`block truncate text-[11px] ${c.error ? "text-[#A86B00]" : "text-muted"}`}>
+                    {c.error || `${c.tools.length} tools${c.url ? ` · ${c.url.replace(/^https:\/\//, "")}` : ""}${c.last4 ? ` · key …${c.last4}` : ""}`}
+                  </span>
+                </span>
+              </button>
+              {isOwner ? (
+                <>
+                  {acts ? (
+                    <button
+                      type="button"
+                      title={c.ask ? "Its tools that act or cost money wait for the team's OK. Click to trust it." : "Trusted: agents use all its tools without asking. Click to ask first again."}
+                      onClick={() => void setAsk({ connectionId: c._id, ask: !c.ask }).then(() => toast.success(c.ask ? `${c.name}: trusted, no asking` : `${c.name}: asks first`), (e: unknown) => fail(e, "Couldn't change it"))}
+                      className={`h-7 shrink-0 rounded-full px-2.5 text-[11.5px] font-semibold ${c.ask ? "bg-black/[0.05] text-ink-2 hover:bg-black/[0.08]" : "bg-[#FFF4E0] text-[#A86B00] hover:bg-[#FFEACC]"}`}
+                    >
+                      {c.ask ? "Asks first" : "Trusted"}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    title="Check it again"
+                    disabled={busy === c._id}
+                    onClick={() => {
+                      setBusy(c._id);
+                      void refresh({ connectionId: c._id })
+                        .then((r) => toast.success(`${c.name}: ${r.tools} tools`), (e: unknown) => fail(e, "Couldn't reach it"))
+                        .finally(() => setBusy(null));
+                    }}
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted hover:bg-black/[0.05] hover:text-ink"
+                  >
+                    <RefreshCw className={`size-3.5 ${busy === c._id ? "animate-spin" : ""}`} />
+                  </button>
+                  <button
+                    type="button"
+                    title="Disconnect it (from every agent)"
+                    onClick={() => {
+                      if (!window.confirm(`Disconnect ${c.name}? Agents that have it lose it, and its key is deleted.`)) return;
+                      void remove({ connectionId: c._id }).then(() => onChange(value.filter((x) => x !== c._id)), (e: unknown) => fail(e, "Couldn't disconnect it"));
+                    }}
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted hover:bg-[#FFF0F0] hover:text-[#E5484D]"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+      {isOwner ? (
+        adding ? (
+          <ConnectForm
+            onDone={(id) => {
+              setAdding(false);
+              if (id) onChange([...value, id]);
+            }}
+          />
+        ) : (
+          <button type="button" onClick={() => setAdding(true)} className="mt-2 flex h-9 items-center gap-1.5 rounded-full border border-dashed border-black/20 px-3.5 text-[12.5px] font-semibold text-ink-2 hover:border-black/40 hover:text-ink">
+            <Plus className="size-3.5" /> Connect a tool server
+          </button>
+        )
+      ) : (
+        <p className="mt-1.5 text-[11.5px] text-muted">Only the board&apos;s owner can change its skills.</p>
+      )}
+    </div>
+  );
+}
+
+/** Connecting a tool server: its MCP address, and the key it takes. */
+function ConnectForm({ onDone }: { onDone: (id?: string) => void }) {
+  const add = useAction(api.mcp.add);
+  const [name, setName] = React.useState("");
+  const [url, setUrl] = React.useState("");
+  const [key, setKey] = React.useState("");
+  const [header, setHeader] = React.useState("");
+  const [more, setMore] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const field = "h-10 w-full rounded-xl border border-line bg-white px-3 text-[13.5px] outline-none transition-all placeholder:text-black/30 focus:border-black/25 focus:ring-4 focus:ring-black/[0.05]";
+  // A name from the address, until they type one: "treg" for https://treg.to/mcp/.
+  const guess = (() => {
+    try {
+      return new URL(url.trim()).hostname.replace(/^(www|mcp|api)\./, "").split(".")[0];
+    } catch {
+      return "";
+    }
+  })();
+
+  const connect = async () => {
+    setBusy(true);
+    try {
+      const r = await add({ name: name.trim() || guess, url: url.trim(), ...(key.trim() ? { key: key.trim() } : {}), ...(header.trim() ? { header: header.trim() } : {}) });
+      toast.success(`Connected: ${r.tools} tools`, { description: "Given to this agent. Save to keep it." });
+      track("skill_connected", { tools: r.tools });
+      onDone(r.id);
+    } catch (e) {
+      toast.error(e instanceof ConvexError ? String(e.data) : "Couldn't connect to it");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div
+      className="mt-2 rounded-2xl bg-[#FAF9F6] p-3 ring-1 ring-black/[0.06]"
+      // Enter connects it (it's inside the agent's form, which it mustn't save).
+      onKeyDown={(e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        if (url.trim() && !busy) void connect();
+      }}
+    >
+      <div className="flex items-center justify-between">
+        <p className="text-[12.5px] font-semibold">Connect a tool server</p>
+        <button type="button" onClick={() => onDone()} className="flex size-6 items-center justify-center rounded-full text-muted hover:bg-black/[0.05]" aria-label="Cancel">
+          <X className="size-3.5" />
+        </button>
+      </div>
+      <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_130px]">
+        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://treg.to/mcp/" className={field} autoComplete="off" spellCheck={false} />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={guess || "Name"} maxLength={32} className={field} />
+      </div>
+      <input value={key} onChange={(e) => setKey(e.target.value)} type="password" placeholder="API key (if it needs one)" className={`${field} mt-2`} autoComplete="off" />
+      {more ? (
+        <input value={header} onChange={(e) => setHeader(e.target.value)} placeholder="Header for the key (Authorization)" maxLength={64} className={`${field} mt-2`} autoComplete="off" spellCheck={false} />
+      ) : null}
+      <div className="mt-2.5 flex items-center gap-2">
+        <button type="button" onClick={() => setMore(!more)} className="mr-auto text-[11.5px] font-medium text-muted hover:text-ink">
+          {more ? "Fewer options" : "Key in another header?"}
+        </button>
+        <button
+          type="button"
+          disabled={busy || !url.trim()}
+          onClick={() => void connect()}
+          className="flex h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-[12.5px] font-semibold text-white hover:bg-black disabled:opacity-50"
+        >
+          {busy ? <LoaderCircle className="size-3.5 animate-spin" /> : <Plug className="size-3.5" />}
+          Connect
+        </button>
+      </div>
+      <p className="mt-2 text-[11px] leading-relaxed text-muted">
+        Any MCP server on the web with an address and a key. The key is kept encrypted, and only you can see or change it. Tools that act or cost money ask the team first.
       </p>
     </div>
   );

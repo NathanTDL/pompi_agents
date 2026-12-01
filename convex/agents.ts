@@ -17,7 +17,7 @@ export const list = query({
       .query("agents")
       .withIndex("by_board", (q) => q.eq("boardId", boardId))
       .collect();
-    return rows.map(({ _id, _creationTime, name, role, color, emoji, instructions, tools, handle, email, emailError, model, memory }) => ({ _id, _creationTime, name, role, color, emoji, instructions, tools, handle, email, emailError, model, memory }));
+    return rows.map(({ _id, _creationTime, name, role, color, emoji, instructions, tools, handle, email, emailError, model, memory, skills }) => ({ _id, _creationTime, name, role, color, emoji, instructions, tools, handle, email, emailError, model, memory, skills: skills ?? [] }));
   },
 });
 
@@ -30,9 +30,11 @@ const fields = {
   tools: v.array(v.string()),
   /** "provider/id" (models.ts), or "" for the default. */
   model: v.optional(v.string()),
+  /** The board owner's connected tool servers it may use (mcp.ts); only the owner can change them. */
+  skills: v.optional(v.array(v.string())),
 };
 
-type Fields = { name: string; role: string; color: string; emoji: string; instructions: string; tools: string[]; model?: string };
+type Fields = { name: string; role: string; color: string; emoji: string; instructions: string; tools: string[]; model?: string; skills?: string[] };
 
 function clean(f: Fields): Fields {
   const name = f.name.trim().slice(0, 32);
@@ -46,7 +48,26 @@ function clean(f: Fields): Fields {
     instructions: f.instructions.trim().slice(0, 4000),
     tools: [...new Set(f.tools.map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 40),
     model: cleanModel(f.model),
+    skills: f.skills,
   };
+}
+
+/**
+ * The skills it may have: only the board's owner gives an agent their
+ * connections, and only their own (anyone else's edit keeps what it had).
+ */
+async function skillsFor(ctx: MutationCtx, boardId: Id<"boards">, userId: string, wanted: string[] | undefined, had: string[] | undefined) {
+  const board = await ctx.db.get(boardId);
+  if (wanted === undefined || !board || board.ownerId !== userId) return had;
+  const mine = new Set(
+    (
+      await ctx.db
+        .query("connections")
+        .withIndex("by_user", (q) => q.eq("userId", userId))
+        .collect()
+    ).map((c) => c._id as string),
+  );
+  return [...new Set(wanted)].filter((id) => mine.has(id)).slice(0, 12);
 }
 
 function cleanModel(model?: string): string | undefined {
@@ -91,8 +112,9 @@ export const create = mutation({
         .collect()
     ).length;
     if (count >= MAX_AGENTS) throw new ConvexError(`A board can have up to ${MAX_AGENTS} agents`);
-    const c = clean(f);
-    const agentId = await ctx.db.insert("agents", { ...c, boardId, handle: await uniqueHandle(ctx, boardId, c.name), createdBy: me.userId, updatedAt: Date.now() });
+    const { skills, ...c } = clean(f);
+    const given = await skillsFor(ctx, boardId, me.userId, skills, undefined);
+    const agentId = await ctx.db.insert("agents", { ...c, ...(given?.length ? { skills: given } : {}), boardId, handle: await uniqueHandle(ctx, boardId, c.name), createdBy: me.userId, updatedAt: Date.now() });
     // Its own email address (email.ts).
     await ctx.scheduler.runAfter(0, internal.email.provision, { agentId });
     return agentId;
@@ -104,10 +126,10 @@ export const update = mutation({
   handler: async (ctx, { agentId, ...f }) => {
     const agent = await ctx.db.get(agentId);
     if (!agent) throw new ConvexError("That agent is gone");
-    await requireMember(ctx, agent.boardId);
-    const c = clean(f);
+    const me = await requireMember(ctx, agent.boardId);
+    const { skills, ...c } = clean(f);
     const handle = c.name === agent.name ? agent.handle : await uniqueHandle(ctx, agent.boardId, c.name, agentId);
-    await ctx.db.patch(agentId, { ...c, handle, updatedAt: Date.now() });
+    await ctx.db.patch(agentId, { ...c, skills: await skillsFor(ctx, agent.boardId, me.userId, skills, agent.skills), handle, updatedAt: Date.now() });
   },
 });
 
