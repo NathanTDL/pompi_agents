@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, FileText, LoaderCircle, Mail, Megaphone, Pause, Play, Repeat, Trash2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, Download, File as FileIcon, FileText, Film, Globe, Image as ImageIcon, Link2, LoaderCircle, Mail, Megaphone, Music, Pause, Play, Repeat, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -12,6 +12,7 @@ import { useBoardInfo } from "./board-context";
 import { Pom } from "./pom";
 import { ScreenItem } from "./screen-item";
 import { color, TEXT_SIZES, type Item, type ShapeKind, type TextSize } from "@/lib/canvas/types";
+import { bytes, officeViewer, onProgress, progressOf, type MediaProps, type MediaType } from "@/lib/canvas/media";
 
 type Props = {
   item: Item;
@@ -61,6 +62,8 @@ function render(p: Props) {
       return <Card {...p} />;
     case "screen":
       return <ScreenItem item={p.item} />;
+    case "media":
+      return <Media {...p} />;
     default:
       return null;
   }
@@ -87,6 +90,146 @@ function useMeasure(ref: React.RefObject<HTMLElement | null>, on: boolean, repor
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref, on, report]);
+}
+
+/* ---------------- media ---------------- */
+
+const MEDIA_ICON: Record<MediaType, React.ElementType> = { image: ImageIcon, video: Film, audio: Music, pdf: FileText, doc: FileText, file: FileIcon, embed: Globe, link: Link2 };
+
+/**
+ * An image, a video, a PDF, a document, a file or a link on the board.
+ * Frames (pages, players, PDFs) are still pictures to the canvas until it's
+ * double-clicked: then it's live to scroll, play and click, until you click
+ * away, as on FigJam.
+ */
+function Media({ item, editing, onDone }: Props) {
+  const p = item.props as MediaProps;
+  const live = editing;
+  const progress = React.useSyncExternalStore(onProgress, () => progressOf(item.id), () => undefined);
+  const Icon = MEDIA_ICON[p.type] ?? FileIcon;
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+  const name = p.title || p.name || p.site || p.url || "File";
+  const frame = p.type === "embed" || p.type === "pdf" || p.type === "doc";
+  const src = p.type === "embed" ? p.embed : p.type === "doc" && p.url ? officeViewer(p.url) : p.type === "pdf" && p.url ? `${p.url}#view=FitH` : undefined;
+  const bare = p.type === "image" || (p.type === "video" && !p.loading);
+
+  return (
+    <div
+      data-item-id={item.id}
+      {...(live ? { "data-editing": "" } : {})}
+      className={`group/media flex flex-col overflow-hidden bg-white ${bare ? "rounded-[10px]" : "rounded-2xl"} shadow-[0_0_0_1px_rgba(22,21,26,0.08),0_10px_30px_-14px_rgba(22,21,26,0.35)] ${live ? "ring-2 ring-[#0D99FF]" : ""}`}
+      style={place(item, { height: item.h })}
+    >
+      {/* A bar over frames and files: what it is, and a way out to it. */}
+      {!bare ? (
+        <div className="flex h-9 shrink-0 items-center gap-2 border-b border-black/[0.06] bg-[#FAFAFB] pr-1.5 pl-3">
+          {p.icon ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={p.icon} alt="" width={14} height={14} className="size-3.5 shrink-0 rounded-[3px]" onError={(e) => (e.currentTarget.style.display = "none")} />
+          ) : (
+            <Icon className="size-3.5 shrink-0 text-black/45" />
+          )}
+          <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink">{name}</span>
+          {p.site && p.title ? <span className="hidden shrink-0 truncate text-[11.5px] text-muted sm:block">{p.site}</span> : null}
+          {live ? (
+            <button type="button" onPointerDown={stop} onClick={onDone} className="h-6 shrink-0 rounded-full bg-[#0D99FF] px-2.5 text-[11px] font-semibold text-white">
+              Done
+            </button>
+          ) : null}
+          {p.url && !p.loading ? (
+            <a href={p.url} target="_blank" rel="noopener noreferrer" onPointerDown={stop} title="Open in a new tab" className="flex size-6 shrink-0 items-center justify-center rounded-md text-black/45 hover:bg-black/[0.06] hover:text-ink">
+              <ArrowUpRight className="size-3.5" />
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="relative min-h-0 flex-1">
+        {p.loading && !p.url ? (
+          <div className="flex size-full flex-col items-center justify-center gap-2.5 bg-[#F6F5F9] px-4 text-center">
+            <LoaderCircle className="size-5 animate-spin text-black/40" />
+            <p className="max-w-full truncate text-[12px] font-medium text-ink-2">{progress !== undefined ? `Uploading ${p.name ?? ""}` : "Looking at the link…"}</p>
+            {progress !== undefined ? (
+              <div className="h-1.5 w-40 overflow-hidden rounded-full bg-black/[0.08]">
+                <div className="h-full rounded-full bg-[#0D99FF] transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+              </div>
+            ) : null}
+          </div>
+        ) : p.type === "image" ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={p.url} alt={p.name ?? ""} draggable={false} className="size-full object-cover select-none" />
+        ) : p.type === "video" ? (
+          <>
+            <video src={p.url} controls={live} playsInline preload="metadata" className="size-full bg-black object-contain" />
+            {!live ? (
+              <span className="pointer-events-none absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-transform group-hover/media:scale-110">
+                <Play className="ml-0.5 size-6 fill-current" />
+              </span>
+            ) : null}
+          </>
+        ) : p.type === "audio" ? (
+          <div className="flex size-full items-center gap-3 px-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#F1EBFF] text-[#7B4DFF]">
+              <Music className="size-5" />
+            </span>
+            <audio src={p.url} controls preload="metadata" onPointerDown={stop} className="h-9 min-w-0 flex-1" />
+          </div>
+        ) : frame && src ? (
+          <iframe
+            src={src}
+            title={name}
+            loading="lazy"
+            allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            {...(p.type === "embed" ? { sandbox: "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-presentation" } : {})}
+            className="size-full border-0 bg-white"
+            style={{ pointerEvents: live ? "auto" : "none" }}
+          />
+        ) : p.type === "link" ? (
+          <LinkCard p={p} />
+        ) : (
+          <div className="flex size-full items-center gap-3 px-3.5">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF6FF] text-[#0D8BE0]">
+              <Icon className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-[13.5px] font-semibold text-ink">{p.name ?? "File"}</span>
+              <span className="mt-0.5 block truncate text-[11.5px] text-muted">{[p.name?.split(".").pop()?.toUpperCase(), bytes(p.size)].filter(Boolean).join(" · ")}</span>
+            </span>
+            {p.url ? (
+              <a href={p.url} download={p.name} target="_blank" rel="noopener noreferrer" onPointerDown={stop} className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-ink px-3 text-[12px] font-semibold text-white hover:bg-black">
+                <Download className="size-3.5" /> Download
+              </a>
+            ) : null}
+          </div>
+        )}
+
+        {/* Not live yet: a hint, over frames and videos, that a double-click brings it to life. */}
+        {!live && !p.loading && (frame || p.type === "video") ? (
+          <span className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 backdrop-blur-sm transition-opacity group-hover/media:opacity-100">
+            Double-click to {p.type === "video" ? "play" : "interact"}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** A link the site won't let other pages show: its picture, title and words. */
+function LinkCard({ p }: { p: MediaProps }) {
+  return (
+    <div className="flex size-full min-h-0 flex-col">
+      {p.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={p.image} alt="" draggable={false} className="min-h-0 w-full flex-1 object-cover select-none" onError={(e) => (e.currentTarget.style.display = "none")} />
+      ) : null}
+      <div className="shrink-0 px-3.5 py-2.5">
+        <p className="line-clamp-2 text-[13.5px] leading-snug font-semibold text-ink">{p.title || p.url}</p>
+        {p.description ? <p className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-muted">{p.description}</p> : null}
+      </div>
+    </div>
+  );
 }
 
 function Sticky({ item, editing, measure, onText, onDone, onMeasure, onSettle }: Props) {

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Circle, Diamond, Hand, LoaderCircle, Mic, MousePointer2, MoveUpRight, Smile, Square, SquareDashed, Triangle, Type } from "lucide-react";
+import { ArrowRight, Circle, Diamond, Hand, ImagePlus, Link2, LoaderCircle, Mic, MousePointer2, MoveUpRight, Smile, Square, SquareDashed, Triangle, Type, Upload } from "lucide-react";
 import { color, STAMPS, STICKY_COLORS, type ColorName, type ShapeKind, type Tool } from "@/lib/canvas/types";
 
 export type ToolOptions = { stickyColor: ColorName; shape: ShapeKind; stamp: string };
@@ -21,6 +21,8 @@ export function Toolbar({
   setOptions,
   voice,
   onVoice,
+  onUpload,
+  onLink,
 }: {
   tool: Tool;
   setTool: (t: Tool) => void;
@@ -29,12 +31,55 @@ export function Toolbar({
   /** Talking to the board: what the mic is doing, and its button. */
   voice: "idle" | "listening" | "thinking";
   onVoice: () => void;
+  /** Pick files to put on the board. */
+  onUpload: () => void;
+  /** Put a link on the board (shown live when it can be). */
+  onLink: (url: string) => void;
 }) {
+  const [media, setMedia] = React.useState(false);
+  const [link, setLink] = React.useState("");
   const ShapeIcon = SHAPES.find((s) => s.shape === options.shape)?.icon ?? Square;
   const others = STICKY_COLORS.filter((c) => c !== options.stickyColor);
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-5 z-30 flex flex-col items-center gap-2.5" onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
-      {tool === "sticky" ? (
+      {media ? (
+        <Tray>
+          <button
+            type="button"
+            onClick={() => {
+              setMedia(false);
+              onUpload();
+            }}
+            className="flex h-9 items-center gap-2 rounded-xl bg-[#16151A] px-3 text-[13px] font-semibold text-white hover:bg-black"
+          >
+            <Upload className="size-4" /> Upload
+          </button>
+          <form
+            className="flex h-9 items-center gap-1 rounded-xl bg-black/[0.04] pr-1 pl-2.5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const t = link.trim();
+              if (!t) return;
+              onLink(/^https?:\/\//i.test(t) ? t : `https://${t}`);
+              setLink("");
+              setMedia(false);
+            }}
+          >
+            <Link2 className="size-4 shrink-0 text-black/40" />
+            <input
+              autoFocus
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              onKeyDown={(e) => e.key === "Escape" && setMedia(false)}
+              placeholder="Paste a link: YouTube, Figma, Docs, a site…"
+              className="w-64 bg-transparent text-[13px] outline-none placeholder:text-black/35"
+            />
+            <button type="submit" disabled={!link.trim()} className="flex size-7 items-center justify-center rounded-lg bg-[#0D99FF] text-white disabled:opacity-30" aria-label="Add the link">
+              <ArrowRight className="size-3.5" />
+            </button>
+          </form>
+        </Tray>
+      ) : tool === "sticky" ? (
         <Tray>
           {STICKY_COLORS.map((c) => (
             <button
@@ -118,6 +163,17 @@ export function Toolbar({
         <ToolButton tool="stamp" current={tool} setTool={setTool} label="Stamps" keys="E">
           <Smile className="size-[19px]" />
         </ToolButton>
+        <Tip label="Images, videos, files and links" keys="Drop or paste">
+          <button
+            type="button"
+            aria-label="Add media"
+            aria-pressed={media}
+            onClick={() => setMedia(!media)}
+            className={`flex size-11 items-center justify-center rounded-xl transition-all duration-150 ${media ? "bg-[#0D99FF] text-white shadow-[0_4px_12px_-4px_rgba(13,153,255,0.8)]" : "text-[#2C2B33] hover:bg-black/[0.05]"}`}
+          >
+            <ImagePlus className="size-[19px]" />
+          </button>
+        </Tip>
         <Tip label={voice === "listening" ? "Done talking" : "Talk to your agents"} keys="Hold M">
           <button
             type="button"

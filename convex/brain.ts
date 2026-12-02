@@ -215,6 +215,8 @@ function describe(it: Doc<"items">, max = 280): string {
       return t(p.text) ? `${p.agentName ?? "An agent"} replied: ${t(p.text)}` : "";
     case "card":
       return `${p.agentName ?? "An agent"}'s ${p.type ?? "card"} "${t(p.title)}": ${t(p.body)}`;
+    case "media":
+      return p.url ? `${p.type === "embed" || p.type === "link" ? "Link" : `${p.type ?? "File"}`}${p.title || p.name ? ` "${t(p.title || p.name)}"` : ""}: ${String(p.url).slice(0, 500)}${p.description ? ` (${t(p.description)})` : ""}` : "";
     default:
       return "";
   }

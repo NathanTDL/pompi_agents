@@ -24,6 +24,7 @@ import type * as config from "../config.js";
 import type * as crons from "../crons.js";
 import type * as email from "../email.js";
 import type * as feed from "../feed.js";
+import type * as files from "../files.js";
 import type * as http from "../http.js";
 import type * as items from "../items.js";
 import type * as lib from "../lib.js";
@@ -66,6 +67,7 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   email: typeof email;
   feed: typeof feed;
+  files: typeof files;
   http: typeof http;
   items: typeof items;
   lib: typeof lib;

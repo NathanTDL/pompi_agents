@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import type { Id } from "@/convex/_generated/dataModel";
 import { bounds, clamp, contains, fitRect, intersects, itemRect, rectFrom, toScreen, toWorld, zoomAt } from "@/lib/canvas/geometry";
 import { newId, put, type Op } from "@/lib/canvas/ops";
+import { fromLink, isLink, naturalSize, send, setProgress, sizeFor, typeOfFile, type MediaType } from "@/lib/canvas/media";
 import { STICKY_SIZE, type Camera, type End, type Item, type Kind, type Point, type Rect, type Tool } from "@/lib/canvas/types";
-import { useMutation, useQuery } from "convex/react";
+import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { track } from "@/lib/analytics";
 import { useBoard } from "@/lib/canvas/use-board";
@@ -36,6 +37,8 @@ const DEFAULT_SIZE: Partial<Record<Kind, { w: number; h: number }>> = {
   stamp: { w: 56, h: 56 },
 };
 const CLIPBOARD_MARK = "pompi/items";
+/** The biggest file an upload can be (files.ts says so too). */
+const MAX_UPLOAD = 100 * 1024 * 1024;
 
 type Gesture =
   | { type: "pan"; start: Point; cam: Camera }
@@ -69,6 +72,9 @@ export function BoardCanvas({ boardId, me }: { boardId: Id<"boards">; me: Me }) 
   const stopComputer = useMutation(api.computer.stop);
   const answerAsk = useMutation(api.brain.answerAsk);
   const answerQuestions = useMutation(api.brain.answerQuestions);
+  const uploadUrl = useMutation(api.files.uploadUrl);
+  const uploaded = useMutation(api.files.uploaded);
+  const peek = useAction(api.files.peek);
   const info = React.useMemo<BoardInfo>(
     () => ({
       boardId,
@@ -368,6 +374,82 @@ export function BoardCanvas({ boardId, me }: { boardId: Id<"boards">; me: Me }) 
     select([item.id]);
     if (opts.edit) beginEdit(item.id);
     return item;
+  };
+
+  /* ---------------- media: files and links ---------------- */
+
+  /** Files dropped, pasted or picked: each lands at once (with its upload's progress), side by side from `at`. */
+  const addFiles = async (files: File[], at: Point) => {
+    const list = files.slice(0, 20);
+    if (files.length > 20) toast.message("20 files at a time: the first 20 are coming");
+    let x = at.x;
+    const made: string[] = [];
+    for (const file of list) {
+      if (file.size > MAX_UPLOAD) {
+        toast.error(`${file.name} is over 100 MB`);
+        continue;
+      }
+      const type = typeOfFile(file);
+      const size = sizeFor(type, await naturalSize(file, type));
+      if (!made.length) x -= size.w / 2;
+      const item: Item = { id: newId(), kind: "media", x: Math.round(x), y: Math.round(at.y - size.h / 2), w: size.w, h: size.h, z: topZ(), props: { type, name: file.name.slice(0, 200), size: file.size, mime: file.type, loading: true } };
+      x += size.w + 24;
+      markFresh([item.id]);
+      board.commit([put(item)]);
+      made.push(item.id);
+      setProgress(item.id, 0);
+      void (async () => {
+        try {
+          const storageId = await send(await uploadUrl({ boardId }), file, (p) => setProgress(item.id, p));
+          const r = await uploaded({ boardId, storageId: storageId as Id<"_storage"> });
+          board.commit([{ op: "patch", id: item.id, props: { url: r.url, loading: false } }], { record: false });
+          track("media_added", { type, via: "file" });
+        } catch (e) {
+          toast.error(e instanceof ConvexError ? String(e.data) : `Couldn't upload ${file.name}`);
+          board.commit([{ op: "delete", id: item.id }], { record: false });
+        } finally {
+          setProgress(item.id, null);
+        }
+      })();
+    }
+    if (made.length) select(made);
+  };
+
+  /** A link: a provider's player or viewer straight away, else the page live (when the site allows it) or its card. */
+  const addLink = (url: string, at: Point) => {
+    const known = fromLink(url);
+    if (known) {
+      create("media", at, known.props, { size: known.size });
+      track("media_added", { type: known.props.type, via: "link" });
+      return;
+    }
+    const size = sizeFor("link");
+    const host = (() => {
+      try {
+        return new URL(url).hostname.replace(/^www\./, "");
+      } catch {
+        return url;
+      }
+    })();
+    const item = create("media", at, { type: "link", url, site: host, loading: true }, { size });
+    void peek({ boardId, url })
+      .then((r) => {
+        const it = board.current().get(item.id);
+        if (!it) return;
+        const look = { title: r.title, description: r.description, image: r.image, icon: r.icon, site: r.site, loading: false };
+        // A file after all, the page itself, or its card (taller with a picture).
+        const type: MediaType = r.kind !== "page" ? (r.kind as MediaType) : r.embeddable ? "embed" : "link";
+        const next = type === "link" ? { w: size.w, h: r.image ? 300 : size.h } : sizeFor(type);
+        board.commit([{ op: "patch", id: item.id, w: next.w, h: next.h, x: Math.round(it.x + it.w / 2 - next.w / 2), props: { ...look, type, ...(type === "embed" ? { embed: r.url } : {}) } }], { record: false });
+        track("media_added", { type, via: "link" });
+      })
+      .catch(() => board.commit([{ op: "patch", id: item.id, props: { loading: false } }], { record: false }));
+  };
+
+  const fileInput = React.useRef<HTMLInputElement>(null);
+  const viewMiddle = () => {
+    const r = viewport();
+    return toWorld({ x: r.width / 2, y: r.height / 2 }, s.current.camera);
   };
 
   const onText = React.useCallback(
@@ -836,6 +918,11 @@ export function BoardCanvas({ boardId, me }: { boardId: Id<"boards">; me: Me }) 
         .filter((it) => it.kind !== "connector" && it.kind !== "section" && contains(itemRect(it, items), { x: p.x, y: p.y, w: 0, h: 0 }))
         .sort((a, b) => b.z - a.z)[0]?.id;
     const it = hitId ? board.current().get(hitId) : undefined;
+    // Media: frames and videos come alive; a link's card opens it.
+    if (it?.kind === "media" && !["embed", "pdf", "doc", "video"].includes(String(it.props.type))) {
+      if (it.props.url && (it.props.type === "link" || it.props.type === "file")) window.open(String(it.props.url), "_blank", "noopener,noreferrer");
+      return;
+    }
     if (it && it.kind !== "connector" && it.kind !== "stamp" && it.kind !== "screen") {
       select([it.id]);
       beginEdit(it.id);
@@ -998,8 +1085,12 @@ export function BoardCanvas({ boardId, me }: { boardId: Id<"boards">; me: Me }) 
         select(made.map((it) => it.id));
         return;
       }
+      // Files (a screenshot, a PDF) land as media; a link shows what it links to.
+      const files = [...(e.clipboardData?.files ?? [])];
+      if (files.length) return void addFiles(files, mid);
       // Plain text from elsewhere lands as a sticky in the middle of the view.
       const text = e.clipboardData?.getData("text/plain")?.trim();
+      if (text && isLink(text)) return addLink(text, mid);
       if (text) create("sticky", mid, { text: text.slice(0, 20000), color: s.current.options.stickyColor, author: me.name });
     };
     window.addEventListener("keydown", onKeyDown);
@@ -1049,6 +1140,21 @@ export function BoardCanvas({ boardId, me }: { boardId: Id<"boards">; me: Me }) 
       onPointerLeave={() => presence.setCursor(undefined)}
       onDoubleClick={onDoubleClick}
       onContextMenu={(e) => e.preventDefault()}
+      // Files or a link dragged in from the desktop or another tab land where they're dropped.
+      onDragOver={(e) => {
+        if (![...e.dataTransfer.types].some((t) => t === "Files" || t === "text/uri-list")) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+      }}
+      onDrop={(e) => {
+        const files = [...e.dataTransfer.files];
+        const link = (e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain")).split("\n")[0]?.trim() ?? "";
+        if (!files.length && !isLink(link)) return;
+        e.preventDefault();
+        const at = worldAt(e);
+        if (files.length) void addFiles(files, at);
+        else addLink(link, at);
+      }}
     >
       <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.z})` }}>
         {[...sections, ...things].map((it) => (
@@ -1091,7 +1197,27 @@ export function BoardCanvas({ boardId, me }: { boardId: Id<"boards">; me: Me }) 
       <CanvasHelp open={help} onClose={() => setHelp(false)} />
       <AgentsPanel boardId={boardId} />
       <BoardSide boardId={boardId} onGoTo={goTo} />
-      <Toolbar tool={tool} setTool={setTool} options={options} setOptions={setOptions} voice={voice.state} onVoice={() => (voice.state === "listening" ? voice.stop() : void voice.start())} />
+      <Toolbar
+        tool={tool}
+        setTool={setTool}
+        options={options}
+        setOptions={setOptions}
+        voice={voice.state}
+        onVoice={() => (voice.state === "listening" ? voice.stop() : void voice.start())}
+        onUpload={() => fileInput.current?.click()}
+        onLink={(url) => addLink(url, viewMiddle())}
+      />
+      <input
+        ref={fileInput}
+        type="file"
+        multiple
+        hidden
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])];
+          e.target.value = "";
+          if (files.length) void addFiles(files, viewMiddle());
+        }}
+      />
       <VoicePill state={voice.state} level={voice.level} startedAt={voice.startedAt} onStop={voice.stop} onCancel={voice.cancel} />
       {lost ? (
         <div className="pointer-events-none absolute inset-x-0 top-20 z-30 flex justify-center">

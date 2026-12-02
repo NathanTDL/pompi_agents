@@ -1,6 +1,6 @@
 /** What's on a canvas, as the client works with it. Geometry is in world units. */
 
-export type Kind = "sticky" | "text" | "shape" | "section" | "connector" | "stamp" | "reply" | "card" | "screen";
+export type Kind = "sticky" | "text" | "shape" | "section" | "connector" | "stamp" | "reply" | "card" | "screen" | "media";
 
 export type Item = {
   id: string;

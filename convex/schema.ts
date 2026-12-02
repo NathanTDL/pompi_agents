@@ -21,6 +21,8 @@ export const itemKind = v.union(
   v.literal("card"),
   /** The board computer's screen, live. */
   v.literal("screen"),
+  /** Something put on the board: an image, a video, a PDF, a document, a file, or a link (shown live when it can be). */
+  v.literal("media"),
 );
 
 export default defineSchema({
