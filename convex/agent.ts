@@ -102,6 +102,8 @@ type Run = {
   routine?: boolean;
   /** How much it may do without asking (the board's setting). */
   approvals: "ask" | "auto" | "never";
+  /** It's a board for making a website or app: it works the way prompts.ts "Making the site" says. */
+  builds?: boolean;
   /**
    * What the board's people asked for, in their own words (not an email's, a
    * page's or a teammate's): the Auto reviewer checks actions against these only.
@@ -192,6 +194,7 @@ async function start(ctx: ActionCtx, requestId: Id<"requests">) {
     ...(request.tz && validZone(request.tz) ? { tz: request.tz } : {}),
     ...(request.routineId ? { routine: true } : {}),
     approvals: c.approvals,
+    ...(c.builds ? { builds: true } : {}),
     ...(ownWords(request) ? { ownerWords: ownWords(request) } : {}),
     startedAt,
     round: 0,
@@ -389,6 +392,7 @@ async function resumed(
     ...(request?.request.tz && validZone(request.request.tz) ? { tz: request.request.tz } : {}),
     ...(request?.request.routineId ? { routine: true } : {}),
     approvals: request?.approvals ?? "ask",
+    ...(request?.builds ? { builds: true } : {}),
     ...(request && ownWords(request.request) ? { ownerWords: ownWords(request.request) } : {}),
     startedAt: Date.now(),
     round: o.round,
@@ -507,6 +511,7 @@ async function work(run: Run, o: { prompt: string; transcript?: AgentMessage[]; 
     memory,
     routines: !run.routine,
     routineRun: !!run.routine,
+    builds: !!run.builds,
     skills: skills.map((c) => ({ name: c.name, prefix: prefixOf(c.name), instructions: c.instructions ?? "" })),
   });
 

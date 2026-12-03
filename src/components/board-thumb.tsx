@@ -63,6 +63,16 @@ export function BoardThumb({ items, className = "" }: { items: PreviewItem[]; cl
                 <rect x={it.x + 10} y={it.y + 44} width={it.w - 20} height={it.h - 54} rx={8} fill="#2A2933" />
               </g>
             );
+          // A picture: a soft frame with a sun and a hill.
+          if (it.kind === "image")
+            return (
+              <g key={i}>
+                <rect x={it.x} y={it.y} width={it.w} height={it.h} rx={12} fill="#fff" stroke="#16151a1f" strokeWidth={3} />
+                <rect x={it.x + 12} y={it.y + 12} width={it.w - 24} height={it.h - 24} rx={6} fill="#E4DEFF" />
+                <circle cx={it.x + it.w * 0.7} cy={it.y + it.h * 0.35} r={Math.min(it.w, it.h) * 0.09} fill="#FFC94D" />
+                <path d={`M${it.x + 12} ${it.y + it.h - 12} L${it.x + it.w * 0.38} ${it.y + it.h * 0.5} L${it.x + it.w * 0.62} ${it.y + it.h - 12} Z`} fill="#B9A8FF" />
+              </g>
+            );
           return null;
         })}
       </svg>

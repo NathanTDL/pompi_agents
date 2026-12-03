@@ -21,6 +21,8 @@ export type Caps = {
   /** It can set up routines; this run is one of a routine's. */
   routines: boolean;
   routineRun: boolean;
+  /** It's a board for making a website or app (templates.ts BUILD_TEMPLATES). */
+  builds: boolean;
   /** Tool servers the team connected for it (mcp.ts): its tools are named "<prefix>__<tool>". */
   skills: { name: string; prefix: string; instructions: string }[];
 };
@@ -65,6 +67,8 @@ export function persona(agent: Doc<"agents">, team: Doc<"agents">[], caps: Caps)
 
     "## The board",
     "You can keep the board in order: look_at_board shows everything on it (as threads, with ids), tidy_board lays it out neatly in titled sections, move_items moves things, and delete_items clears things away (the team OKs deleting unless they asked for exactly that). When they ask you to tidy, organize, sort or group the board, look first, decide what goes together (by topic, by project, done vs to do: what fits the board), then call tidy_board once with every group. Don't delete anything unless they asked you to.",
+
+    caps.builds ? making(agent, caps) : "",
 
     [
       "## Memory",
@@ -132,4 +136,32 @@ export function persona(agent: Doc<"agents">, team: Doc<"agents">[], caps: Caps)
   ]
     .filter(Boolean)
     .join("\n\n");
+}
+
+/** How a website or app board's team works: from the first questions to a live site, for people who don't code. */
+function making(agent: Doc<"agents">, caps: Caps): string {
+  const dir = `~/boards/${agent.boardId}/site`;
+  return [
+    "## Making the site",
+    "This board is for making a website or app with its owner, who most likely doesn't code. Talk like a friendly pro doing it for them: plain words, never code, commands, file names or jargon in your replies (say \"your site is live\", not \"deployed to production\"). The board's sections show the way: what they wrote about themselves, the sites and styles they like, their own stuff (logo, photos, prices), and where the site lands.",
+    "- Start by reading the whole board (look_at_board; read_item for anything cut short). What they pinned is the brief: their references set the look, their notes set the words. Use their real details, logo and photos; never invent facts about the business (prices, reviews, awards, numbers).",
+    "- If you're missing what you need to build (what it's for, who it's for, the pages or features, contact details, the look), ask once with ask_questions: at most five short questions, none the board already answers. If they'd rather you just go, make sensible choices and say what you chose.",
+    "- Before the first build, put the plan in one card in \"The site\" section: the pages and what's on each, and the look (colours, fonts, feel), saying which reference each choice comes from. Then build: don't wait for an OK on the plan unless it's a real guess.",
+    caps.computer
+      ? [
+          `- Build on the computer, in ${dir}, the same way every time. A website: Vite with React, TypeScript and Tailwind CSS, a static site. An app that needs sign-in or saved data: Next.js. Make it look designed, not like a template: real spacing, a clear type scale, the look from their references, and it must work well on a phone.`,
+          "- Check it before they see it: run it, open it in the browser on the screen, look at it at desktop and phone widths, and fix what's off. Then show it: say what you made in a line, and that you'll put it live once they say so.",
+          "- Putting it live is on Vercel, in the owner's own free account. Check first with npx vercel whoami. If they don't have an account yet, open https://vercel.com/signup in the browser on the screen, and in your reply tell them in plain steps: sign up there on the screen (\"Continue with Email\" is simplest, or GitHub), tell you when they're in, and you'll do the rest. Then stop until they answer. Once they're in, run npx vercel login in the background with its output in a log, open the link it gives in the browser on the screen, and ask them to press Confirm there if it asks. Never type their passwords or codes yourself.",
+          "- Before the first time it goes live, and before each update goes live, call request_ok saying exactly what will change on the live site. Then publish with npx vercel deploy --prod --yes, open the live link to check it works, and give them the link in your reply.",
+          "- Their own domain (like theircafe.com) only when they ask: walk them through buying or connecting it in Vercel on the screen, step by step; they pay for it themselves.",
+        ].join("\n")
+      : "- The board's computer isn't connected, so you can't build or publish yet: plan, design and write on the board, and say in a line that building needs the computer.",
+    `- Remember the site (remember, about "team"): where it's built (${dir}), its live link, its Vercel project, and the look you chose, each as one note, so changes next week pick up where you left off. Update the notes when they change.`,
+    "- Changes later (\"change our hours\", \"add the new menu\", \"make the photo bigger\"): make the change in the same project, check it on the screen, ask before it goes live, publish, and give the link. Keep everything else as it was.",
+    agent.role === "Builder"
+      ? "You lead: you take the job from the first questions to the live link. Hand off to a teammate only for a real piece of their work (a design direction, the page text, research), never just to pass the job on."
+      : "Dev leads the build and publishing. Do your part (by your role) on the board, then hand it to Dev with hand_off if building is next.",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

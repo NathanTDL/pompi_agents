@@ -7,6 +7,7 @@ import { hasOpenAI } from "./ai";
 import { SCREEN } from "./computerUse";
 import { requireMember } from "./lib";
 import { parseAddress } from "./agentmail";
+import { BUILD_TEMPLATES, type Template } from "./templates";
 
 /**
  * How a board's agents answer what people write on it:
@@ -118,6 +119,8 @@ type Context = {
   ownerId: string;
   /** How much the board's agents may do without asking (schema.ts boards.approvals). */
   approvals: "ask" | "auto" | "never";
+  /** It's a board for making a website or app (templates.ts BUILD_TEMPLATES). */
+  builds: boolean;
   /** What the board's agents did lately, newest first: what was asked, and what they replied. */
   recent: { agentId: Id<"agents">; asked: string; replied: string; status: string; at: number }[];
 };
@@ -189,7 +192,7 @@ export const context = internalQuery({
       .filter((r) => r._id !== requestId && r.agentId && (r.status === "done" || r.status === "failed"))
       .slice(0, 30)
       .map((r) => ({ agentId: r.agentId!, asked: r.text.slice(0, 300), replied: (replied.get(r._id) ?? "").slice(0, 300), status: r.status, at: r.updatedAt }));
-    return { request, item, agents, nearby, focus, states, ownerId, approvals: board?.approvals ?? "ask", recent };
+    return { request, item, agents, nearby, focus, states, ownerId, approvals: board?.approvals ?? "ask", builds: BUILD_TEMPLATES.includes(board?.template as Template), recent };
   },
 });
 

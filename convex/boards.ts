@@ -4,7 +4,7 @@ import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import { releaseFile } from "./files";
 import { newInviteCode, requireMember, requireUser } from "./lib";
-import { TEMPLATE_NAMES, TEMPLATES, templateItems } from "./templates";
+import { BUILD_TEMPLATES, TEMPLATE_NAMES, TEMPLATES, templateItems, WEBSITE_TEAM } from "./templates";
 
 /** Items read per board for its thumbnail on the board list. */
 const PREVIEW_ITEMS = 80;
@@ -72,12 +72,20 @@ export const create = mutation({
       name: name?.trim() || TEMPLATE_NAMES[template],
       ownerId: me.userId,
       inviteCode: newInviteCode(),
+      ...(template !== "blank" ? { template } : {}),
       updatedAt: now,
     });
     await ctx.db.insert("boardMembers", { boardId, userId: me.userId, role: "owner", lastOpenedAt: now });
     let z = 1;
     for (const seed of templateItems(template, me.name.split(" ")[0])) {
       await ctx.db.insert("items", { ...seed, boardId, cid: crypto.randomUUID(), z: z++, createdBy: me.userId, updatedBy: me.userId, updatedAt: now });
+    }
+    // A website or app board comes with its team, each with its own email address (email.ts).
+    if (BUILD_TEMPLATES.includes(template)) {
+      for (const a of WEBSITE_TEAM) {
+        const agentId = await ctx.db.insert("agents", { ...a, boardId, handle: a.name.toLowerCase(), createdBy: me.userId, updatedAt: now });
+        await ctx.scheduler.runAfter(0, internal.email.provision, { agentId });
+      }
     }
     return boardId;
   },

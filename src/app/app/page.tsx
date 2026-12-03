@@ -17,10 +17,59 @@ import { Dialog } from "@/components/ui/dialog";
 import { ChoosePlanBanner, PlanBadge, PlanDialog } from "@/components/plan-dialog";
 import { FullPageSpinner, useSignedIn } from "@/lib/use-signed-in";
 
-type Template = "blank" | "brainstorm" | "launch" | "retro";
+type Template = "blank" | "website" | "app" | "redesign" | "brainstorm" | "launch" | "retro";
 type Filter = "all" | "mine" | "shared";
 
 const GITHUB = "https://github.com/NathanTDL/pompi_agents";
+
+/** Boards for making a website or app: they come with a team that builds it and puts it live. */
+const BUILDS: { id: Template; name: string; blurb: string; preview: PreviewItem[] }[] = [
+  {
+    id: "website",
+    name: "New website",
+    blurb: "For a business, a shop, you",
+    preview: [
+      { kind: "section", x: 0, y: 0, w: 520, h: 820, color: "yellow" },
+      { kind: "sticky", x: 40, y: 60, w: 220, h: 220, color: "yellow" },
+      { kind: "sticky", x: 40, y: 300, w: 220, h: 220, color: "yellow" },
+      { kind: "section", x: 580, y: 0, w: 760, h: 820, color: "violet" },
+      { kind: "image", x: 620, y: 140, w: 300, h: 220 },
+      { kind: "image", x: 960, y: 200, w: 300, h: 260 },
+      { kind: "section", x: 1400, y: 0, w: 520, h: 820, color: "green" },
+      { kind: "section", x: 1980, y: 0, w: 620, h: 820, color: "blue" },
+      { kind: "card", x: 2020, y: 140, w: 540, h: 360 },
+    ],
+  },
+  {
+    id: "app",
+    name: "App idea",
+    blurb: "From an idea to a working app",
+    preview: [
+      { kind: "section", x: 0, y: 0, w: 520, h: 820, color: "yellow" },
+      { kind: "sticky", x: 40, y: 60, w: 220, h: 220, color: "yellow" },
+      { kind: "section", x: 580, y: 0, w: 520, h: 820, color: "orange" },
+      { kind: "sticky", x: 620, y: 60, w: 220, h: 220, color: "orange" },
+      { kind: "section", x: 1160, y: 0, w: 760, h: 820, color: "violet" },
+      { kind: "image", x: 1200, y: 140, w: 300, h: 220 },
+      { kind: "section", x: 1980, y: 0, w: 620, h: 820, color: "blue" },
+      { kind: "card", x: 2020, y: 140, w: 540, h: 360 },
+    ],
+  },
+  {
+    id: "redesign",
+    name: "Redesign my site",
+    blurb: "Your site, made better",
+    preview: [
+      { kind: "section", x: 0, y: 0, w: 520, h: 820, color: "yellow" },
+      { kind: "sticky", x: 40, y: 60, w: 220, h: 220, color: "yellow" },
+      { kind: "sticky", x: 40, y: 300, w: 220, h: 220, color: "yellow" },
+      { kind: "section", x: 580, y: 0, w: 760, h: 820, color: "violet" },
+      { kind: "image", x: 620, y: 140, w: 300, h: 220 },
+      { kind: "section", x: 1400, y: 0, w: 620, h: 820, color: "blue" },
+      { kind: "card", x: 1440, y: 140, w: 540, h: 360 },
+    ],
+  },
+];
 
 const TEMPLATES: { id: Template; name: string; blurb: string; preview: PreviewItem[] }[] = [
   { id: "blank", name: "Blank board", blurb: "Start from nothing", preview: [] },
@@ -135,7 +184,7 @@ export default function BoardsPage() {
             {greeting()}
             {firstName ? `, ${firstName}.` : "."}
             <br />
-            <span className="text-black/35">What should your team work on?</span>
+            <span className="text-black/35">What are we making today?</span>
           </h1>
           <ChoosePlanBanner onOpen={() => setPlans(true)} />
           <PlanDialog open={plans} onClose={() => setPlans(false)} />
@@ -143,35 +192,21 @@ export default function BoardsPage() {
           {/* Templates */}
           <section id="templates" className="mt-12 scroll-mt-24">
             <div className="flex items-end justify-between gap-4">
-              <h2 className="text-[18px] font-bold tracking-[-0.02em]">Start something new</h2>
+              <h2 className="text-[18px] font-bold tracking-[-0.02em]">Make a website or app</h2>
+              <p className="hidden text-[13px] text-muted sm:block">Comes with Dev, Ivy, Juno and Rae, who build it and put it live.</p>
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {BUILDS.map((t) => (
+                <TemplateCard key={t.id} t={t} big creating={creating} onPick={(id) => void newBoard(id)} />
+              ))}
+            </div>
+            <div className="mt-9 flex items-end justify-between gap-4">
+              <h2 className="text-[15px] font-bold tracking-[-0.02em] text-ink-2">Or start a board</h2>
               <p className="hidden text-[13px] text-muted sm:block">Every board can have its own AI teammates.</p>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-4">
               {TEMPLATES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => void newBoard(t.id)}
-                  disabled={!!creating}
-                  className="group relative overflow-hidden rounded-[20px] bg-white p-1.5 text-left ring-1 ring-black/[0.07] transition-all hover:-translate-y-0.5 hover:shadow-[0_22px_40px_-24px_rgba(22,21,26,0.45)] hover:ring-black/15 disabled:opacity-60"
-                >
-                  {t.id === "blank" ? (
-                    <div className="pompi-canvas flex h-28 items-center justify-center rounded-[15px]" style={{ backgroundSize: "12px 12px" }}>
-                      <span className="flex size-11 items-center justify-center rounded-full bg-ink text-white shadow-[0_10px_20px_-10px_rgba(22,21,26,0.8)] transition-transform group-hover:scale-110">
-                        {creating === "blank" ? <LoaderCircle className="size-5 animate-spin" /> : <Plus className="size-5" />}
-                      </span>
-                    </div>
-                  ) : (
-                    <BoardThumb items={t.preview} className="h-28 rounded-[15px]" />
-                  )}
-                  <div className="px-2.5 pt-3 pb-2">
-                    <p className="flex items-center gap-1.5 text-[14.5px] font-semibold tracking-[-0.01em]">
-                      {t.name}
-                      {creating === t.id && t.id !== "blank" ? <LoaderCircle className="size-3.5 animate-spin text-muted" /> : null}
-                    </p>
-                    <p className="mt-0.5 text-[12.5px] text-muted">{t.blurb}</p>
-                  </div>
-                </button>
+                <TemplateCard key={t.id} t={t} creating={creating} onPick={(id) => void newBoard(id)} />
               ))}
             </div>
           </section>
@@ -460,4 +495,33 @@ function timeAgo(t: number) {
   if (h < 24) return `${h} h ago`;
   const d = Math.round(h / 24);
   return d === 1 ? "yesterday" : `${d} days ago`;
+}
+
+/** A template to start a board from: a miniature of what it starts with. */
+function TemplateCard({ t, big, creating, onPick }: { t: { id: Template; name: string; blurb: string; preview: PreviewItem[] }; big?: boolean; creating: Template | null; onPick: (id: Template) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onPick(t.id)}
+      disabled={!!creating}
+      className="group relative overflow-hidden rounded-[20px] bg-white p-1.5 text-left ring-1 ring-black/[0.07] transition-all hover:-translate-y-0.5 hover:shadow-[0_22px_40px_-24px_rgba(22,21,26,0.45)] hover:ring-black/15 disabled:opacity-60"
+    >
+      {t.id === "blank" ? (
+        <div className="pompi-canvas flex h-28 items-center justify-center rounded-[15px]" style={{ backgroundSize: "12px 12px" }}>
+          <span className="flex size-11 items-center justify-center rounded-full bg-ink text-white shadow-[0_10px_20px_-10px_rgba(22,21,26,0.8)] transition-transform group-hover:scale-110">
+            {creating === "blank" ? <LoaderCircle className="size-5 animate-spin" /> : <Plus className="size-5" />}
+          </span>
+        </div>
+      ) : (
+        <BoardThumb items={t.preview} className={`${big ? "h-40" : "h-28"} rounded-[15px]`} />
+      )}
+      <div className="px-2.5 pt-3 pb-2">
+        <p className={`flex items-center gap-1.5 font-semibold tracking-[-0.01em] ${big ? "text-[16px]" : "text-[14.5px]"}`}>
+          {t.name}
+          {creating === t.id && t.id !== "blank" ? <LoaderCircle className="size-3.5 animate-spin text-muted" /> : null}
+        </p>
+        <p className="mt-0.5 text-[12.5px] text-muted">{t.blurb}</p>
+      </div>
+    </button>
+  );
 }

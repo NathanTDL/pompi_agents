@@ -33,13 +33,15 @@ export default defineSchema({
     inviteCode: v.string(),
     /** What every agent on the board knows and keeps up to date (agents.ts): one note a line. */
     memory: v.optional(v.string()),
+    /** A short summary of the board, written on request (feed.ts); `busy` while it's being written. */
+    summary: v.optional(v.object({ points: v.array(v.string()), at: v.number(), busy: v.optional(v.boolean()), failed: v.optional(v.boolean()) })),
+    /** The template it started from (templates.ts): a website or app board's agents work the way prompts.ts "Making the site" says. */
+    template: v.optional(v.string()),
     /**
      * How much its agents may do without asking (agent.ts): "ask" (the default)
      * before anything that changes something; "auto", a reviewer model OKs what
      * plainly fits what was asked; "never", they just do it.
      */
-    /** A short summary of the board, written on request (feed.ts); `busy` while it's being written. */
-    summary: v.optional(v.object({ points: v.array(v.string()), at: v.number(), busy: v.optional(v.boolean()), failed: v.optional(v.boolean()) })),
     approvals: v.optional(v.union(v.literal("ask"), v.literal("auto"), v.literal("never"))),
     updatedAt: v.number(),
   })
