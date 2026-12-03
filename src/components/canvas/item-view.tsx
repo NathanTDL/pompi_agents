@@ -270,7 +270,7 @@ function Sticky({ item, editing, measure, onText, onDone, onMeasure, onSettle }:
   );
 }
 
-/** Long text (a long paste, say): it shows its first lines, with Show more. */
+/** Long text (a long paste, say): it shows its first lines, with Show more; open, it scrolls in its own box. */
 const FOLD_CHARS = 600;
 const FOLD_LINES = 12;
 const isLong = (text: string) => text.length > FOLD_CHARS || text.split("\n").length > FOLD_LINES;
@@ -279,9 +279,18 @@ function Fold({ on, open, onToggle, maxHeight, dark, children }: { on: boolean; 
   if (!on) return children;
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
   const fade = "linear-gradient(to bottom, #000 calc(100% - 56px), transparent)";
+  // Dragging its scroll bar scrolls the text, not the note.
+  const onBar = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget && e.nativeEvent.offsetX >= e.currentTarget.clientWidth) e.stopPropagation();
+  };
   return (
     <>
-      <div className="flex flex-1 flex-col" style={open ? undefined : { maxHeight, overflow: "hidden", maskImage: fade, WebkitMaskImage: fade }}>
+      <div
+        data-scroll={open ? "" : undefined}
+        onPointerDown={open ? onBar : undefined}
+        className={`flex flex-1 flex-col ${open ? "pompi-scrollbox overflow-y-auto overscroll-contain pr-1.5" : ""}`}
+        style={open ? { maxHeight: Math.round(maxHeight * 2.5) } : { maxHeight, overflow: "hidden", maskImage: fade, WebkitMaskImage: fade }}
+      >
         {children}
       </div>
       <button

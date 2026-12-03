@@ -10,6 +10,8 @@ export type MediaProps = {
   type: MediaType;
   /** Where it lives: the uploaded file, or the link as given. */
   url?: string;
+  /** An uploaded file's id in storage: the board keeps the file while an item shows it (files.ts). */
+  storageId?: string;
   /** What a frame shows (embeds, documents): the provider's player or viewer. */
   embed?: string;
   name?: string;

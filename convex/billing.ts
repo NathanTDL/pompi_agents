@@ -7,6 +7,7 @@ import { action, httpAction, internalAction, internalMutation, internalQuery, qu
 import { agentmail, hasAgentMail } from "./agentmail";
 import { authComponent } from "./betterAuth/auth";
 import { forgetComputer } from "./computer";
+import { storageOf } from "./files";
 import { requireMember, requireUser } from "./lib";
 import { PAID_PLANS, PLANS, TRIAL_MS, TRIAL_OPEN, type PaidPlan, type PlanKey } from "./plans";
 
@@ -161,7 +162,7 @@ export const mine = query({
     return {
       plan,
       limits: PLANS[plan],
-      used: { ...(await usedOf(ctx, me.userId, plan)), emailAgents: await emailAgentsOf(ctx, me.userId) },
+      used: { ...(await usedOf(ctx, me.userId, plan)), emailAgents: await emailAgentsOf(ctx, me.userId), storage: await storageOf(ctx, me.userId) },
       /** Their free trial: not started (null), going, or over. */
       trial: sub ? null : trialInfo(await trialOf(ctx, me.userId)),
       /** Usage starts over then. */

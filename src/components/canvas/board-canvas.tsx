@@ -314,6 +314,8 @@ export function BoardCanvas({ boardId, me }: { boardId: Id<"boards">; me: Me }) 
     const onWheel = (e: WheelEvent) => {
       // Text being edited and panels over the canvas scroll as themselves.
       if ((e.target as HTMLElement).closest("[data-editing],[data-ui]")) return;
+      // An open long note scrolls its own text (zooming still works over it).
+      if (!e.ctrlKey && !e.metaKey && (e.target as HTMLElement).closest("[data-scroll]")) return;
       e.preventDefault();
       cancelAnimationFrame(glide.current);
       const r = el.getBoundingClientRect();
@@ -400,9 +402,9 @@ export function BoardCanvas({ boardId, me }: { boardId: Id<"boards">; me: Me }) 
       setProgress(item.id, 0);
       void (async () => {
         try {
-          const storageId = await send(await uploadUrl({ boardId }), file, (p) => setProgress(item.id, p));
+          const storageId = await send(await uploadUrl({ boardId, size: file.size }), file, (p) => setProgress(item.id, p));
           const r = await uploaded({ boardId, storageId: storageId as Id<"_storage"> });
-          board.commit([{ op: "patch", id: item.id, props: { url: r.url, loading: false } }], { record: false });
+          board.commit([{ op: "patch", id: item.id, props: { url: r.url, storageId, loading: false } }], { record: false });
           track("media_added", { type, via: "file" });
         } catch (e) {
           toast.error(e instanceof ConvexError ? String(e.data) : `Couldn't upload ${file.name}`);

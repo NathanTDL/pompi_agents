@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useAction, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
-import { ArrowRight, Check, CreditCard, LoaderCircle, Mail, MessageSquareText, MonitorSmartphone, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, Check, CreditCard, HardDrive, LoaderCircle, Mail, MessageSquareText, MonitorSmartphone, Sparkles, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import { track } from "@/lib/analytics";
@@ -179,10 +179,11 @@ export function PlanDialog({ open, onClose }: { open: boolean; onClose: () => vo
                   </button>
                 )}
               </div>
-              <div className="mt-5 grid gap-5 sm:grid-cols-3">
+              <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 <Meter icon={MessageSquareText} label="Agent answers" used={me.used.answers} limit={me.limits.answers} />
                 <Meter icon={MonitorSmartphone} label="Computer tasks" used={me.used.computerTasks} limit={me.limits.computerTasks} />
                 <Meter icon={Mail} label="Agents with email" used={me.used.emailAgents} limit={me.limits.emailAgents} />
+                <Meter icon={HardDrive} label="File storage" used={me.used.storage} limit={me.limits.storage} format={gb} />
               </div>
               <p className="mt-4 text-[12px] text-muted">Answers and computer tasks start over on {day(me.resetsAt)}. Agents on your boards use your plan, whoever asks them.</p>
               {me.granted ? null : me.renews?.cancelling ? (
@@ -285,7 +286,10 @@ export function PlanDialog({ open, onClose }: { open: boolean; onClose: () => vo
   );
 }
 
-function Meter({ icon: Icon, label, used, limit }: { icon: React.ElementType; label: string; used: number; limit: number }) {
+/** Bytes as GB, for the storage meter. */
+const gb = (n: number) => `${(n / 1024 ** 3).toFixed(n > 0 && n < 10 * 1024 ** 3 ? 1 : 0)} GB`;
+
+function Meter({ icon: Icon, label, used, limit, format = (n: number) => n.toLocaleString() }: { icon: React.ElementType; label: string; used: number; limit: number; format?: (n: number) => string }) {
   const share = limit ? Math.min(1, used / limit) : 1;
   const full = used >= limit;
   return (
@@ -295,8 +299,8 @@ function Meter({ icon: Icon, label, used, limit }: { icon: React.ElementType; la
         {label}
       </div>
       <p className="mt-1 text-[20px] leading-none font-bold tracking-[-0.03em] tabular-nums">
-        {Math.max(0, limit - used).toLocaleString()}
-        <span className="ml-1 text-[12px] font-medium tracking-normal text-muted">of {limit.toLocaleString()} left</span>
+        {format(Math.max(0, limit - used))}
+        <span className="ml-1 text-[12px] font-medium tracking-normal text-muted">of {format(limit)} left</span>
       </p>
       <Bar share={share} full={full} className="mt-2.5" />
     </div>

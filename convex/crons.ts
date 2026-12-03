@@ -23,4 +23,7 @@ crons.interval("run due routines", { minutes: 1 }, internal.routines.tick, {});
 // Daily: agents' saved work that nobody carried on for a week (agent.ts).
 crons.daily("forget old agent runs", { hourUTC: 5, minuteUTC: 0 }, internal.brain.forgetRuns, {});
 
+// Hourly: uploads no item has shown for a day (files.ts).
+crons.hourly("clear unused files", { minuteUTC: 40 }, internal.files.sweep, {});
+
 export default crons;

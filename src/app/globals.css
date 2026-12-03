@@ -181,3 +181,16 @@ body {
 [data-vnc] > div::-webkit-scrollbar {
   display: none;
 }
+
+/* An open long note (item-view.tsx: Fold): its text scrolls in its own box, with a slim bar. */
+.pompi-scrollbox {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.28) transparent;
+}
+.pompi-scrollbox::-webkit-scrollbar {
+  width: 8px;
+}
+.pompi-scrollbox::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+}

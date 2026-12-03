@@ -1,40 +1,136 @@
 import { ConvexError, v } from "convex/values";
-import { action, mutation } from "./_generated/server";
+import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import { action, internalMutation, mutation, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { planOf } from "./billing";
 import { requireMember } from "./lib";
+import { PLANS } from "./plans";
 
 /**
  * What people put on a board (item-view.tsx: Media): files they upload, kept
  * in Convex's file storage, and links, looked at here first so the board can
  * show the page itself when the site allows it, or a card with its picture
- * and title when it doesn't.
+ * and title when it doesn't. Uploads count against the board owner's storage
+ * (plans.ts) and are deleted a day after no item shows them.
  */
 
 /** The biggest file one upload can be. */
 export const MAX_FILE = 100 * 1024 * 1024;
 
-/** Where an upload goes: a one-time address for the browser to send the file to. */
+/** How much someone's files take, on boards they own (files on their way out don't count). */
+export async function storageOf(ctx: QueryCtx, ownerId: string) {
+  const rows = await ctx.db
+    .query("files")
+    .withIndex("by_owner", (q) => q.eq("ownerId", ownerId))
+    .collect();
+  return rows.reduce((n, f) => (f.goneSince ? n : n + f.size), 0);
+}
+
+/** Whether `size` more fits in the board owner's storage; says why not when it doesn't. */
+async function roomFor(ctx: QueryCtx, ownerId: string, size: number) {
+  const limit = PLANS[await planOf(ctx, ownerId)].storage;
+  const used = await storageOf(ctx, ownerId);
+  if (used + size <= limit) return null;
+  const gb = (n: number) => `${(n / 1024 ** 3).toFixed(n < 10 * 1024 ** 3 ? 1 : 0)} GB`;
+  return `This board's file storage is full (${gb(used)} of ${gb(limit)}). Delete some files from your boards, or upgrade from the plan button at the top right.`;
+}
+
+/** Where an upload goes: a one-time address for the browser to send the file to, if it fits. */
 export const uploadUrl = mutation({
-  args: { boardId: v.id("boards") },
-  handler: async (ctx, { boardId }) => {
-    await requireMember(ctx, boardId);
+  args: { boardId: v.id("boards"), size: v.optional(v.number()) },
+  handler: async (ctx, { boardId, size }) => {
+    const { board } = await requireMember(ctx, boardId);
+    if (size !== undefined) {
+      if (size > MAX_FILE) throw new ConvexError("Files can be up to 100 MB");
+      const full = await roomFor(ctx, board.ownerId, size);
+      if (full) throw new ConvexError(full);
+    }
     return ctx.storage.generateUploadUrl();
   },
 });
 
-/** An upload arrived: its address to show it by (too big, and it's deleted). */
+/** An upload arrived: its address to show it by (too big, or no room left, and it's deleted). */
 export const uploaded = mutation({
   args: { boardId: v.id("boards"), storageId: v.id("_storage") },
   handler: async (ctx, { boardId, storageId }) => {
-    await requireMember(ctx, boardId);
+    const { board } = await requireMember(ctx, boardId);
     const meta = await ctx.db.system.get(storageId);
     if (!meta) throw new ConvexError("The upload didn't arrive");
-    if (meta.size > MAX_FILE) {
+    if (await ctx.db.query("files").withIndex("by_storage", (q) => q.eq("storageId", storageId)).first()) throw new ConvexError("That upload is already on a board");
+    const tooBig = meta.size > MAX_FILE ? "Files can be up to 100 MB" : await roomFor(ctx, board.ownerId, meta.size);
+    if (tooBig) {
       await ctx.storage.delete(storageId);
-      throw new ConvexError("Files can be up to 100 MB");
+      throw new ConvexError(tooBig);
     }
     const url = await ctx.storage.getUrl(storageId);
     if (!url) throw new ConvexError("The upload didn't arrive");
+    // Gone until an item shows it: if the page closes before then, it's cleared away like a deleted one.
+    const now = Date.now();
+    await ctx.db.insert("files", { storageId, boardId, ownerId: board.ownerId, size: meta.size, createdAt: now, goneSince: now });
     return { url, size: meta.size, contentType: meta.contentType ?? "" };
+  },
+});
+
+/* ---------------- keeping and clearing files ---------------- */
+
+/** The uploaded file an item's props point at (media items keep it as `storageId`). */
+export async function fileOf(ctx: QueryCtx, kind: string, props: unknown): Promise<Id<"_storage"> | undefined> {
+  const id = kind === "media" && props && typeof props === "object" ? (props as { storageId?: unknown }).storageId : undefined;
+  if (typeof id !== "string") return undefined;
+  const row = await ctx.db
+    .query("files")
+    .withIndex("by_storage", (q) => q.eq("storageId", id as Id<"_storage">))
+    .first();
+  return row?.storageId;
+}
+
+/** An item shows the file now: it stays. */
+export async function keepFile(ctx: MutationCtx, storageId: Id<"_storage">) {
+  const row = await ctx.db
+    .query("files")
+    .withIndex("by_storage", (q) => q.eq("storageId", storageId))
+    .first();
+  if (row?.goneSince) await ctx.db.patch(row._id, { goneSince: undefined });
+}
+
+/** An item that showed the file went: if none shows it now, it's deleted in a day (`sweep`). */
+export async function releaseFile(ctx: MutationCtx, storageId: Id<"_storage">) {
+  const used = await ctx.db
+    .query("items")
+    .withIndex("by_file", (q) => q.eq("file", storageId))
+    .first();
+  if (used) return;
+  const row = await ctx.db
+    .query("files")
+    .withIndex("by_storage", (q) => q.eq("storageId", storageId))
+    .first();
+  if (row && !row.goneSince) await ctx.db.patch(row._id, { goneSince: Date.now() });
+}
+
+/** A day to undo a delete before its file goes for good. */
+const GRACE = 24 * 60 * 60_000;
+
+/** Deletes files no item has shown for a day (crons.ts). */
+export const sweep = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const due = await ctx.db
+      .query("files")
+      .withIndex("by_gone", (q) => q.gte("goneSince", 0).lt("goneSince", Date.now() - GRACE))
+      .take(200);
+    for (const f of due) {
+      const used = await ctx.db
+        .query("items")
+        .withIndex("by_file", (q) => q.eq("file", f.storageId))
+        .first();
+      if (used) {
+        await ctx.db.patch(f._id, { goneSince: undefined });
+        continue;
+      }
+      if (await ctx.db.system.get(f.storageId)) await ctx.storage.delete(f.storageId);
+      await ctx.db.delete(f._id);
+    }
+    if (due.length === 200) await ctx.scheduler.runAfter(0, internal.files.sweep, {});
   },
 });
 

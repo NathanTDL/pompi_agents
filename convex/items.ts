@@ -1,6 +1,8 @@
 import { ConvexError, v, type Infer } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { fileOf, keepFile, releaseFile } from "./files";
 import { requireMember } from "./lib";
+import type { Id } from "./_generated/dataModel";
 import { itemKind } from "./schema";
 
 /** Everything on a board, back to front. */
@@ -71,29 +73,43 @@ export const apply = mutation({
         .query("items")
         .withIndex("by_board_cid", (q) => q.eq("boardId", boardId).eq("cid", cid))
         .unique();
+    // An item's uploaded file: kept while it shows it, let go when it stops.
+    const fileChanged = async (before?: Id<"_storage">, after?: Id<"_storage">) => {
+      if (after) await keepFile(ctx, after);
+      if (before && before !== after) await releaseFile(ctx, before);
+    };
 
     for (const o of ops) {
       const existing = await find(o.id);
       if (o.op === "delete") {
-        if (existing) await ctx.db.delete(existing._id);
+        if (existing) {
+          await ctx.db.delete(existing._id);
+          if (existing.file) await releaseFile(ctx, existing.file);
+        }
         continue;
       }
       checkProps(o.props);
       if (o.op === "put") {
         const { op: _op, id, ...rest } = o;
-        const row = { ...rest, props: rest.props ?? {}, updatedBy: me.userId, updatedAt: now };
+        const props = rest.props ?? {};
+        const file = await fileOf(ctx, rest.kind, props);
+        const row = { ...rest, props, file, updatedBy: me.userId, updatedAt: now };
         if (existing) await ctx.db.replace(existing._id, { ...row, boardId, cid: id, createdBy: existing.createdBy });
         else await ctx.db.insert("items", { ...row, boardId, cid: id, createdBy: me.userId });
+        await fileChanged(existing?.file, file);
         continue;
       }
       if (!existing) continue;
       const { op: _op, id: _id, props, ...geometry } = o;
+      const merged = props ? { ...existing.props, ...props } : undefined;
+      const file = merged ? await fileOf(ctx, existing.kind, merged) : existing.file;
       await ctx.db.patch(existing._id, {
         ...Object.fromEntries(Object.entries(geometry).filter(([, value]) => value !== undefined)),
-        ...(props ? { props: { ...existing.props, ...props } } : {}),
+        ...(merged ? { props: merged, file } : {}),
         updatedBy: me.userId,
         updatedAt: now,
       });
+      await fileChanged(existing.file, file);
     }
     await ctx.db.patch(boardId, { updatedAt: now });
   },

@@ -76,9 +76,32 @@ export default defineSchema({
     createdBy: v.string(),
     updatedBy: v.string(),
     updatedAt: v.number(),
+    /** An uploaded file it shows (media): kept while an item uses it (files.ts). */
+    file: v.optional(v.id("_storage")),
   })
     .index("by_board", ["boardId"])
-    .index("by_board_cid", ["boardId", "cid"]),
+    .index("by_board_cid", ["boardId", "cid"])
+    .index("by_file", ["file"]),
+
+  /**
+   * A file uploaded to a board (files.ts). It counts against the board owner's
+   * storage (plans.ts) and is deleted a day after no item shows it any more
+   * (the day leaves time to undo).
+   */
+  files: defineTable({
+    storageId: v.id("_storage"),
+    boardId: v.id("boards"),
+    /** Whose storage it counts against: the board's owner. */
+    ownerId: v.string(),
+    size: v.number(),
+    createdAt: v.number(),
+    /** When the last item showing it went. */
+    goneSince: v.optional(v.number()),
+  })
+    .index("by_storage", ["storageId"])
+    .index("by_owner", ["ownerId"])
+    .index("by_board", ["boardId"])
+    .index("by_gone", ["goneSince"]),
 
   /**
    * An AI teammate on a board. `tools` are the apps (Composio toolkits) it may

@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type QueryCtx } from "./_generated/server";
 import { nearestFree } from "./brain";
+import { releaseFile } from "./files";
 
 /**
  * Agents keeping the board in order (agent.ts: look_at_board, tidy_board,
@@ -357,6 +358,7 @@ export const remove = internalMutation({
         .unique();
       if (!it || it.kind === "screen") continue;
       await ctx.db.delete(it._id);
+      if (it.file) await releaseFile(ctx, it.file);
       n++;
     }
     await ctx.db.patch(boardId, { updatedAt: Date.now() });

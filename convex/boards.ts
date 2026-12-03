@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { track } from "./analytics";
 import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
+import { releaseFile } from "./files";
 import { newInviteCode, requireMember, requireUser } from "./lib";
 import { TEMPLATE_NAMES, TEMPLATES, templateItems } from "./templates";
 
@@ -114,6 +115,12 @@ export const remove = mutation({
       .withIndex("by_board_seen", (q) => q.eq("boardId", boardId))
       .collect();
     for (const row of presence) await ctx.db.delete(row._id);
+    // Its uploads go a day later, unless a copy on another board still shows them.
+    const files = await ctx.db
+      .query("files")
+      .withIndex("by_board", (q) => q.eq("boardId", boardId))
+      .collect();
+    for (const f of files) await releaseFile(ctx, f.storageId);
     await ctx.db.delete(boardId);
   },
 });
