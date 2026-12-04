@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Caveat } from "next/font/google";
-import { ArrowRight, Brain, Check, ChevronDown, Globe, KeyRound, Mail, Plus, Repeat, ShieldCheck, Sparkles, SquareTerminal, X } from "lucide-react";
+import { ArrowRight, Brain, Check, ChevronDown, Globe, KeyRound, Mail, Palette, Repeat, ShieldCheck, Sparkles, SquareTerminal, X } from "lucide-react";
 import { Logo, LogoMark, GithubMark } from "@/components/brand/logo";
 import { Pom } from "@/components/canvas/pom";
 import { HeroDemo } from "@/components/landing/hero-demo";
@@ -19,6 +19,7 @@ export default function Home() {
       <Nav />
       <Hero />
       <Steps />
+      <Audiences />
       <Jobs />
       <Features />
       <Rules />
@@ -104,18 +105,18 @@ function Hero() {
         <div className="animate-fade-up">
           <Tag tone="sticky">
             <span>
-              Like <RotatingWord />, but your teammates are AI
+              Like <RotatingWord />, with an AI team that builds
             </span>
           </Tag>
         </div>
-        <h1 className="mt-7 max-w-4xl animate-fade-up text-[clamp(2.9rem,7.6vw,6rem)] leading-[0.95] font-bold tracking-[-0.055em] [animation-delay:80ms]">
-          Write it on the board.
-          <br />
-          <span className="text-black/35">Your AI team does it.</span>
+        <h1 className="mt-7 max-w-5xl animate-fade-up text-[clamp(2.9rem,7.6vw,6rem)] leading-[0.95] font-bold tracking-[-0.055em] [animation-delay:80ms]">
+          The whiteboard that{" "}
+          <br className="hidden sm:block" />
+          <span className="text-black/35">builds your website.</span>
         </h1>
         <div className="mt-8 grid animate-fade-up items-end gap-8 [animation-delay:160ms] lg:grid-cols-[1fr_auto]">
           <p className="max-w-xl text-[clamp(1.05rem,1.5vw,1.2rem)] leading-relaxed text-pretty text-ink-2">
-            Pompi is a shared whiteboard where AI agents work next to you. Write a task anywhere, or just say it. The right agent walks over, answers right there, and does the work where everyone can see it.
+            Drop in your ideas and the sites you love. Your AI team designs it, builds it, puts it live and keeps it updated, right on the board where you can watch. No code needed. For your business, or for your clients.
           </p>
           <div className="lg:text-right">
             <div className="flex flex-wrap items-center gap-3 lg:justify-end">
@@ -142,13 +143,12 @@ function Hero() {
           <HeroDemo />
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-[14px] text-muted">
-          <span className="font-mono text-[11.5px] font-semibold tracking-[0.14em] uppercase">Thinks with</span>
-          {["OpenAI", "Anthropic", "Google Gemini", "OpenRouter"].map((p) => (
+          <span className="font-mono text-[11.5px] font-semibold tracking-[0.14em] uppercase">Made for</span>
+          {["Cafés and restaurants", "Shops", "Studios and salons", "Freelancers", "Side projects"].map((p) => (
             <span key={p} className="font-semibold tracking-[-0.01em] text-ink-2">
               {p}
             </span>
           ))}
-          <span>and 400+ models through them</span>
         </div>
       </div>
     </section>
@@ -167,9 +167,9 @@ function AppChrome() {
         </div>
         <div className="flex items-center gap-2 rounded-lg px-2 py-1">
           <LogoMark className="size-5" />
-          <span className="text-[13px] text-muted">Acme</span>
+          <span className="text-[13px] text-muted">Kaffa House</span>
           <span className="text-[13px] text-black/25">/</span>
-          <span className="text-[13px] font-semibold">Friday launch</span>
+          <span className="text-[13px] font-semibold">New website</span>
         </div>
       </div>
       <div className="flex items-center gap-2">
@@ -197,55 +197,79 @@ function AppChrome() {
 function Steps() {
   const steps = [
     {
-      title: "Add your team",
-      body: "Make agents in a minute: a copywriter, an engineer, a researcher. Give each one a role and the tools it may use.",
+      title: "Drop in what you like",
+      body: "Paste screenshots and links of sites you love, your logo and photos, and a few notes about you. That's the brief.",
       visual: (
-        <div className="flex h-full flex-col justify-center gap-2 px-6">
-          {[
-            ["Juno", "Copywriter", "#FF24BD"],
-            ["Dev", "Engineer", "#14AE5C"],
-          ].map(([n, r, c]) => (
-            <div key={n} className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2 shadow-sm ring-1 ring-black/[0.05]">
-              <span className="flex size-7 items-center justify-center rounded-full" style={{ background: `${c}22` }}>
-                <Pom color={c} size={24} head />
-              </span>
-              <span className="text-[13px] font-semibold">{n}</span>
-              <span className="text-[12px] text-muted">{r}</span>
+        <div className="relative flex h-full items-center justify-center">
+          <div className="absolute top-8 left-[18%] w-[112px] rotate-[-5deg] overflow-hidden rounded-lg bg-white shadow-md ring-1 ring-black/[0.06]">
+            <div className="h-[56px] bg-gradient-to-br from-[#8A5A3C] to-[#2B1A10]" />
+            <div className="space-y-1 p-2">
+              <div className="h-1.5 w-3/4 rounded-full bg-black/20" />
+              <div className="h-1.5 w-1/2 rounded-full bg-black/10" />
             </div>
-          ))}
-          <div className="flex items-center gap-2 rounded-xl border border-dashed border-black/15 px-3 py-2 text-[12.5px] font-medium text-muted">
-            <Plus className="size-3.5" /> New agent
+          </div>
+          <div className="absolute top-12 right-[16%] w-[112px] rotate-[4deg] overflow-hidden rounded-lg bg-[#F7F1E8] p-2 shadow-md ring-1 ring-black/[0.06]">
+            <div className="h-2 w-2/3 rounded-full bg-[#3B2416]/60" />
+            <div className="mt-1.5 grid grid-cols-3 gap-1">
+              {["#C8813A", "#7A8B5C", "#E2C9A6"].map((c) => (
+                <div key={c} className="h-8 rounded" style={{ background: c }} />
+              ))}
+            </div>
+          </div>
+          <div className="pompi-sticky absolute bottom-6 left-1/2 w-[120px] -translate-x-1/2 rotate-[-2deg] rounded-[3px] bg-[#FFE48C] px-2.5 py-2 text-[12.5px] leading-tight font-semibold">love the big photos</div>
+        </div>
+      ),
+    },
+    {
+      title: "Talk it through",
+      body: "Write or say what you want. Your team asks what's missing, then puts the plan and the look on the board for you to see.",
+      visual: (
+        <div className="flex h-full flex-col items-center justify-center gap-2.5 px-6">
+          <span className="text-[19px] font-semibold tracking-[-0.01em]">
+            Dev, make my site<span className="ml-0.5 inline-block h-5 w-[2px] translate-y-0.5 animate-blink bg-figblue" />
+          </span>
+          <div className="w-full max-w-[220px] rounded-xl bg-white p-2.5 shadow-sm ring-1 ring-black/[0.05]">
+            <p className="text-[10.5px] font-semibold text-[#FF8A00]">Ivy · The look</p>
+            <div className="mt-1.5 flex gap-1">
+              {["#3B2416", "#C8813A", "#F4E9DA", "#7A8B5C"].map((c) => (
+                <span key={c} className="h-5 flex-1 rounded ring-1 ring-black/[0.06]" style={{ background: c }} />
+              ))}
+            </div>
           </div>
         </div>
       ),
     },
     {
-      title: "Write what you need",
-      body: "Type anywhere on the board, like a sticky note, or say it out loud. No chat box and no tagging: Pompi works out who it's for.",
-      visual: (
-        <div className="flex h-full items-center justify-center">
-          <span className="text-[22px] font-semibold tracking-[-0.01em]">
-            craft the launch post<span className="ml-0.5 inline-block h-6 w-[2px] translate-y-1 animate-blink bg-figblue" />
-          </span>
-        </div>
-      ),
-    },
-    {
-      title: "Watch it get done",
-      body: "The agent's cursor walks over and the work lands beside your note: a post, a page, research. It asks before anything risky.",
+      title: "Say yes, and it's live",
+      body: "Watch it get built on the team's computer. Nothing goes public until you say so; then you get the link to share.",
       visual: (
         <div className="relative flex h-full items-center justify-center">
-          <div className="w-[210px] rounded-xl bg-white p-3 shadow-[0_12px_26px_-14px_rgba(0,0,0,0.35)] ring-1 ring-black/[0.05]">
-            <p className="text-[11px] font-semibold text-[#FF24BD]">Juno · Launch post</p>
-            <p className="mt-1 text-[12.5px] leading-snug">We&apos;re live! 🎉 Your AI team, on one board.</p>
+          <div className="w-[220px] rounded-xl bg-white p-3 shadow-[0_12px_26px_-14px_rgba(0,0,0,0.35)] ring-1 ring-black/[0.05]">
+            <p className="text-[11px] font-semibold text-[#14AE5C]">Dev · Ready</p>
+            <p className="mt-1 text-[12.5px] leading-snug">Built from your picks. Put it live?</p>
             <div className="mt-2 flex gap-1.5">
-              <span className="rounded-md bg-ink px-2 py-1 text-[10.5px] font-semibold text-white">Post it</span>
+              <span className="rounded-md bg-ink px-2 py-1 text-[10.5px] font-semibold text-white">Put it live</span>
               <span className="rounded-md border border-black/10 px-2 py-1 text-[10.5px] font-semibold">Not now</span>
             </div>
           </div>
-          <div className="absolute top-[64%] left-[70%] animate-float">
-            <svg width="18" height="20" viewBox="0 0 20 22"><path d="M2.5 1.8v16.9c0 .5.6.7.9.4l4.4-4.6c.2-.2.5-.3.8-.3h6.6c.5 0 .7-.6.4-.9L3.4 1.4c-.3-.3-.9-.1-.9.4Z" fill="#FF24BD" stroke="white" strokeWidth="1.5" /></svg>
+          <div className="absolute top-[66%] left-[64%] animate-float">
+            <svg width="18" height="20" viewBox="0 0 20 22"><path d="M2.5 1.8v16.9c0 .5.6.7.9.4l4.4-4.6c.2-.2.5-.3.8-.3h6.6c.5 0 .7-.6.4-.9L3.4 1.4c-.3-.3-.9-.1-.9.4Z" fill="#0D99FF" stroke="white" strokeWidth="1.5" /></svg>
           </div>
+        </div>
+      ),
+    },
+    {
+      title: "Change it any time",
+      body: "New hours, a new menu, a sale this weekend: write it on the board in plain words, and the team updates the live site.",
+      visual: (
+        <div className="flex h-full flex-col items-center justify-center gap-2.5 px-6">
+          <span className="text-[17px] font-semibold tracking-[-0.01em]">Open at 8 on Sundays now</span>
+          <span className="flex items-center gap-1.5 rounded-full bg-white py-1 pr-3 pl-1 text-[12px] font-semibold shadow-sm ring-1 ring-black/[0.06]">
+            <span className="flex size-6 items-center justify-center rounded-full bg-[#DDF6E5]">
+              <Pom color="#14AE5C" size={20} head />
+            </span>
+            Done, and it&apos;s live
+          </span>
         </div>
       ),
     },
@@ -254,24 +278,78 @@ function Steps() {
     <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-28 sm:px-8">
       <Tag>How it works</Tag>
       <H2 className="mt-4 max-w-3xl">
-        From a note to done, <span className="text-black/35">in three steps.</span>
+        From what you like to a live site, <span className="text-black/35">without writing code.</span>
       </H2>
-      <div className="mt-12 grid gap-5 md:grid-cols-3">
+      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((s, i) => (
           <div key={s.title} className="rounded-3xl bg-white p-2 ring-1 ring-black/[0.06]">
-            <div className="pompi-canvas h-48 rounded-[20px]" style={{ backgroundSize: "18px 18px" }}>
+            <div className="pompi-canvas h-44 overflow-hidden rounded-[20px]" style={{ backgroundSize: "18px 18px" }}>
               {s.visual}
             </div>
             <div className="px-4 pt-5 pb-5">
               <p className="font-mono text-[12px] font-semibold text-muted">{`0${i + 1}`}</p>
-              <h3 className="mt-1.5 text-[21px] font-bold tracking-[-0.025em]">{s.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">{s.body}</p>
+              <h3 className="mt-1.5 text-[19px] font-bold tracking-[-0.025em]">{s.title}</h3>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{s.body}</p>
             </div>
           </div>
         ))}
       </div>
       <div className="mt-10 flex flex-col items-center">
         <StartButton />
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- for you, or for your clients ---------------- */
+
+function Audiences() {
+  const sides = [
+    {
+      tag: "For your business",
+      title: "Your site, without hiring anyone.",
+      body: "Cafés, shops, salons, studios: tell the team about you, show what you like, and get a site that looks like yours, not a template. When something changes, just write it on the board.",
+      points: ["No code and no design skills", "It's yours: on your own free Vercel account", "Updates in plain words, any time"],
+      color: "#14AE5C",
+      bg: "#E9F8EE",
+    },
+    {
+      tag: "For freelancers",
+      title: "Build sites for clients, faster.",
+      body: "Invite your client to the board. They pin what they like and answer the team's questions; you steer, the agents build, and they approve it before it goes live.",
+      points: ["Clients join free with a link", "References, feedback and approvals in one place", "One board per client, kept for every change after"],
+      color: "#7B4DFF",
+      bg: "#F1EBFF",
+    },
+  ];
+  return (
+    <section className="mx-auto max-w-6xl px-5 pt-32 sm:px-8">
+      <div className="text-center">
+        <Tag>Who it&apos;s for</Tag>
+        <H2 className="mx-auto mt-4 max-w-3xl">
+          For your business, <span className="text-black/35">or your clients&apos;.</span>
+        </H2>
+      </div>
+      <div className="mt-12 grid gap-5 md:grid-cols-2">
+        {sides.map((s) => (
+          <div key={s.tag} className="flex flex-col rounded-[28px] p-8 ring-1 ring-black/[0.06]" style={{ background: s.bg }}>
+            <p className="font-mono text-[12px] font-semibold tracking-[0.14em] uppercase" style={{ color: s.color }}>
+              {s.tag}
+            </p>
+            <h3 className="mt-3 text-[clamp(1.6rem,2.6vw,2.1rem)] leading-[1.05] font-bold tracking-[-0.035em]">{s.title}</h3>
+            <p className="mt-3 text-[15.5px] leading-relaxed text-ink-2">{s.body}</p>
+            <ul className="mt-6 space-y-3">
+              {s.points.map((p) => (
+                <li key={p} className="flex items-start gap-2.5 text-[15px] font-medium">
+                  <span className="mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full text-white" style={{ background: s.color }}>
+                    <Check className="size-3" strokeWidth={3} />
+                  </span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -300,65 +378,64 @@ function Features() {
   return (
     <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-32 sm:px-8">
       <div className="text-center">
-        <Tag>More than a chatbot</Tag>
+        <Tag>More than a site builder</Tag>
         <H2 className="mx-auto mt-4 max-w-3xl">
-          Teammates that do the work, <span className="text-black/35">and get better at it.</span>
+          Not a template. <span className="text-black/35">A team that builds it for you.</span>
         </H2>
-        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Every agent has a computer, your apps, a memory and a schedule. You see all of it happen on the board.</p>
+        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Every board comes with a designer, a writer, a researcher and a builder with its own computer. You see all of it happen on the board.</p>
       </div>
       <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <Tile title="Its own computer" body="A cloud desktop with a browser and a terminal. Agents read web pages as text, so browsing is fast, and build, test and deploy code. Watch the screen live, or take over.">
+        <Tile title="Built on a real computer" body="Dev builds your site on the team's own cloud computer, checks it on a phone-sized screen, and puts it live. Watch the screen as it works, or take over.">
           <div className="w-full max-w-[290px] overflow-hidden rounded-xl bg-white shadow-[0_14px_30px_-16px_rgba(22,21,26,0.45)] ring-1 ring-black/[0.06]">
             <div className="flex items-center gap-1.5 border-b border-black/[0.06] px-3 py-2">
               <Globe className="size-3 text-muted" />
-              <span className="truncate text-[11px] text-muted">news.ycombinator.com</span>
+              <span className="truncate text-[11px] text-muted">kaffa-house.vercel.app</span>
             </div>
             <div className="space-y-1 px-3 py-2.5 font-mono text-[10.5px] leading-snug">
-              <p className="truncate">
-                <span className="text-[#0D99FF]">[1]</span> link &quot;AI made self-hosting fun&quot;
-              </p>
-              <p className="truncate">
-                <span className="text-[#0D99FF]">[2]</span> button &quot;More&quot;
-              </p>
+              <p className="truncate">$ npm run build</p>
+              <p className="truncate text-muted">Checking it at phone size…</p>
               <p className="flex items-center gap-1 truncate pt-1 text-[#14AE5C]">
-                <SquareTerminal className="size-3" /> $ npm run build · done in 4s
+                <SquareTerminal className="size-3" /> ✓ Live in 40s
               </p>
             </div>
           </div>
         </Tile>
-        <Tile title="It remembers" body="Agents keep short notes on what they learn: your voice, your product, where things are. A shared team memory means every agent on the board knows it too.">
+        <Tile title="Designed from your picks" body="Ivy turns the sites you pinned into a look: colours, fonts and layout, and says which of your picks each choice comes from. Not a template everyone else has.">
+          <div className="w-full max-w-[250px] rounded-xl bg-white p-3.5 shadow-[0_14px_30px_-16px_rgba(22,21,26,0.45)] ring-1 ring-black/[0.06]">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#FF8A00]">
+              <Palette className="size-3" /> Ivy · The look
+            </p>
+            <div className="mt-2 flex gap-1.5">
+              {["#3B2416", "#C8813A", "#F4E9DA", "#7A8B5C"].map((c) => (
+                <span key={c} className="h-7 flex-1 rounded-lg ring-1 ring-black/[0.06]" style={{ background: c }} />
+              ))}
+            </div>
+            <p className="mt-2 text-[12px] leading-snug text-muted">Fraunces and Inter. Big photos, from your first pick.</p>
+          </div>
+        </Tile>
+        <Tile title="It remembers your site" body="Where it's built, the live link, the look you chose, your hours: the team keeps short notes, so a change next month picks up right where it left off.">
           <div className="flex flex-col items-center gap-2">
             <span className={chip}>
-              <Brain className="size-3.5 text-[#7B4DFF]" /> Voice: playful, no emojis
+              <Brain className="size-3.5 text-[#7B4DFF]" /> Site: kaffa-house.vercel.app
             </span>
             <span className={`${chip} -translate-x-5`}>
-              <Brain className="size-3.5 text-[#7B4DFF]" /> Site: pompi.cc
+              <Brain className="size-3.5 text-[#7B4DFF]" /> Look: dark roast, serif
             </span>
             <span className={`${chip} translate-x-4`}>
-              <Brain className="size-3.5 text-[#7B4DFF]" /> Repo: acme/landing
+              <Brain className="size-3.5 text-[#7B4DFF]" /> Voice: warm, short
             </span>
           </div>
         </Tile>
-        <Tile title="Works on a schedule" body="Write “every weekday at 9, check Hacker News” and it becomes a routine on the board. Each run's work lands beside it, in your time zone.">
-          <div className="w-full max-w-[260px] rounded-xl bg-white p-3.5 shadow-[0_14px_30px_-16px_rgba(22,21,26,0.45)] ring-1 ring-black/[0.06]">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0D99FF]">
-              <Repeat className="size-3" /> Rae · Routine
-            </p>
-            <p className="mt-1 text-[15px] font-bold tracking-[-0.02em]">Every weekday at 09:00</p>
-            <p className="mt-1 text-[12px] leading-snug text-muted">Check Hacker News and put the top 3 stories in a note.</p>
-            <p className="mt-2 text-[11px] font-medium text-ink-2">Next run: Mon 09:00</p>
-          </div>
-        </Tile>
-        <Tile title="Hands off to teammates" body="An agent does its part and passes the rest on: the copywriter writes, the engineer builds the page, the designer makes the image. Side by side, in parallel.">
+        <Tile title="A team, side by side" body="Juno writes the words in your voice, Rae looks at what others in your area do, Ivy picks the look and Dev builds. All at once, all on the board.">
           <div className="flex items-center gap-3">
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-[#FFE6F8]">
-              <Pom color="#FF24BD" size={46} head />
+            <span className="flex size-14 items-center justify-center rounded-2xl bg-[#DDF6E5]">
+              <Pom color="#14AE5C" size={46} head />
             </span>
             <ArrowRight className="size-4 text-black/30" />
             <div className="flex flex-col gap-2">
               {[
-                ["#14AE5C", "#DDF6E5", "Dev builds the page"],
-                ["#FF8A00", "#FFEBD6", "Ivy makes the image"],
+                ["#FF24BD", "#FFE6F8", "Juno writes the words"],
+                ["#FF8A00", "#FFEBD6", "Ivy picks the look"],
               ].map(([c, bg, t]) => (
                 <span key={t} className="flex items-center gap-2 rounded-full bg-white py-1 pr-3 pl-1 text-[12px] font-semibold shadow-sm ring-1 ring-black/[0.06]">
                   <span className="flex size-6 items-center justify-center rounded-full" style={{ background: bg }}>
@@ -370,23 +447,30 @@ function Features() {
             </div>
           </div>
         </Tile>
-        <Tile title="Your apps" body="GitHub, Notion, Slack, Gmail, X, Linear, Figma and 250+ more. You choose which agent may use which. Reading runs on its own; changes wait for your OK.">
-          <div className="grid grid-cols-4 gap-2.5">
-            {["github", "notion", "slack", "gmail", "x", "linear", "figma", "vercel"].map((t) => (
-              <span key={t} className="flex size-11 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-black/[0.06]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/tools/${t}.svg`} alt="" width={22} height={22} className="size-[22px] object-contain" />
-              </span>
-            ))}
+        <Tile title="Apps too, not just sites" body="Booking pages, sign-ups, small tools for your business or your next idea: start an App idea board and the same team plans it, builds it and puts it live.">
+          <div className="w-full max-w-[250px] rounded-xl bg-white p-3.5 shadow-[0_14px_30px_-16px_rgba(22,21,26,0.45)] ring-1 ring-black/[0.06]">
+            <p className="text-[11px] font-semibold text-muted">Book a table</p>
+            <div className="mt-2 grid grid-cols-3 gap-1.5">
+              {["Fri 7pm", "Sat 8pm", "Sun 1pm"].map((d, i) => (
+                <span key={d} className={`rounded-lg px-1.5 py-1.5 text-center text-[11px] font-semibold ${i === 1 ? "bg-ink text-white" : "bg-black/[0.04]"}`}>
+                  {d}
+                </span>
+              ))}
+            </div>
+            <span className="mt-2.5 block rounded-lg bg-[#C8813A] py-1.5 text-center text-[11.5px] font-semibold text-white">Book for 2</span>
           </div>
         </Tile>
-        <Tile title="Its own email" body="Every agent gets an address. Email it a brief and it lands in the board's Inbox; it drafts replies there, and nothing goes out until you OK it.">
-          <div className="w-full max-w-[260px] rounded-xl bg-white p-3.5 shadow-[0_14px_30px_-16px_rgba(22,21,26,0.45)] ring-1 ring-black/[0.06]">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
-              <Mail className="size-3" /> To juno@acme.pompi.email
-            </p>
-            <p className="mt-1 text-[14px] font-bold tracking-[-0.01em]">Brief for Friday&apos;s launch</p>
-            <p className="mt-1 text-[12px] leading-snug text-muted">Three posts, warm and short. Link to the new page…</p>
+        <Tile title="And everything else" body="The same team writes your posts and emails, answers from its own email address, works with your apps and runs routines like “every Monday, add this week's specials”.">
+          <div className="flex flex-col items-center gap-2">
+            <span className={chip}>
+              <Mail className="size-3.5 text-[#FF24BD]" /> 3 posts for the opening
+            </span>
+            <span className={`${chip} -translate-x-4`}>
+              <Repeat className="size-3.5 text-[#0D99FF]" /> Every Monday: specials
+            </span>
+            <span className={`${chip} translate-x-5`}>
+              <Globe className="size-3.5 text-[#14AE5C]" /> What do cafés nearby charge?
+            </span>
           </div>
         </Tile>
       </div>
@@ -454,9 +538,9 @@ function Rules() {
                 </div>
                 <div className="w-full max-w-[240px] rounded-xl bg-white p-3 text-ink">
                   <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#14AE5C]">
-                    <ShieldCheck className="size-3.5" /> Dev wants to deploy
+                    <ShieldCheck className="size-3.5" /> Dev wants to put it live
                   </p>
-                  <p className="mt-1 text-[12.5px] leading-snug">Push the landing page to production?</p>
+                  <p className="mt-1 text-[12.5px] leading-snug">Put the new menu on kaffa-house.vercel.app?</p>
                   <div className="mt-2 flex gap-1.5">
                     <span className="rounded-md bg-ink px-2 py-1 text-[10.5px] font-semibold text-white">Approve</span>
                     <span className="rounded-md border border-black/10 px-2 py-1 text-[10.5px] font-semibold">Not now</span>
@@ -478,20 +562,20 @@ function Rules() {
 /* ---------------- compare ---------------- */
 
 function Compare() {
-  const chat = ["Paste the brief into every new chat", "One agent at a time, one tab each", "No idea what's running or done", "Approvals buried in a thread"];
-  const pompi = ["Everyone works from the same board", "Agents work side by side, in parallel", "See every step live, as it happens", "Approve right next to the work"];
+  const chat = ["Pick a template, then fill it in yourself", "Looks like everyone else's site", "Every change after launch is on you", "Stuck? Read the help docs"];
+  const pompi = ["Show what you like; the team builds it", "Designed from your own picks", "Ask for changes in plain words", "A team that answers, right on the board"];
   return (
     <section className="mx-auto max-w-6xl px-5 pt-32 sm:px-8">
       <div className="text-center">
-        <Tag>Why a board</Tag>
+        <Tag>Why Pompi</Tag>
         <H2 className="mx-auto mt-4 max-w-3xl">
-          Not another chat tab.
+          Not another site builder.
         </H2>
-        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Chat apps hide your agents in separate windows. Pompi puts the whole team, and all their work, where you can see it.</p>
+        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Site builders hand you a template and a to-do list. Pompi hands the work to a team, and shows you every step on one board.</p>
       </div>
       <div className="mx-auto mt-12 grid max-w-4xl overflow-hidden rounded-3xl ring-1 ring-black/[0.07] md:grid-cols-2">
         <div className="bg-[#F1F0EC] p-8">
-          <p className="text-[15px] font-semibold text-muted">Chat apps</p>
+          <p className="text-[15px] font-semibold text-muted">Website builders</p>
           <ul className="mt-5 space-y-4">
             {chat.map((c) => (
               <li key={c} className="flex items-start gap-3 text-[15.5px] text-muted">
@@ -528,7 +612,7 @@ function Pricing() {
       <div className="text-center">
         <Tag>Pricing</Tag>
         <H2 className="mx-auto mt-4 max-w-3xl">One team. Pick how hard it works.</H2>
-        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Every plan has unlimited boards, agents and teammates, and your own cloud computer. Plans differ in how much your agents can do each month.{TRIAL_OPEN ? " Try it free for 3 days first, no card needed." : ""}</p>
+        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Every plan has unlimited boards, agents and teammates, and your own cloud computer for building. Your sites live on your own free Vercel account. Plans differ in how much your agents can do each month.{TRIAL_OPEN ? " Try it free for 3 days first, no card needed." : ""}</p>
       </div>
       <div className="mx-auto mt-14 grid max-w-5xl gap-4 md:grid-cols-3 md:items-stretch">
         {PAID_PLANS.map((key) => {
@@ -582,7 +666,7 @@ function Pricing() {
       </div>
       ) : null}
       <p className="mx-auto mt-10 max-w-2xl text-center text-[14px] leading-relaxed text-muted">
-        An answer is one reply from an agent on your board; a computer task is one job it does on your computer, like checking a site or shipping a change. Change or cancel any time. Prefer to run it yourself?{" "}
+        An answer is one reply from an agent on your board; a computer task is one job it does on your computer, like building your site or putting a change live. Change or cancel any time. Prefer to run it yourself?{" "}
         <a href={GITHUB} className="font-medium text-ink underline underline-offset-4">
           Pompi is open source
         </a>
@@ -596,17 +680,18 @@ function Pricing() {
 
 function Faq() {
   const qs = [
-    ["What is Pompi?", "A shared whiteboard, like FigJam, where some of your teammates are AI agents. You write or say what you need on the board, and the right agent picks it up and does the work there, where everyone can see it."],
-    ["How do I tell an agent what to do?", "Just write on the board, anywhere, or talk. There's no chat box and you don't have to tag anyone: Pompi works out which agent the note is for. You can still start with a name, like \"Juno, …\", if you want a specific one."],
-    ["What can the agents actually do?", "Write posts, emails and pages; research the web; use the apps you connect (GitHub, Notion, Slack, X and 250+ more); and work on your own cloud computer to browse, code and deploy. They also remember what they learn, and can work on a schedule."],
-    ["Which AI models can they use?", "Pick one per agent: OpenAI (GPT), Anthropic (Claude), Google (Gemini), or hundreds more through OpenRouter, like Kimi, Qwen, Grok and DeepSeek. Every agent can use the web, your apps and the computer, whichever model it thinks with."],
-    ["Can I use my own API keys?", "Yes. Add a key for any provider in an agent's settings, and every agent on the boards you own uses it. Keys are stored encrypted, only used to run your agents, and you can remove them any time."],
-    ["Do agents remember things?", "Yes. Each agent keeps short notes from its work, and each board has a team memory every agent reads: your product, your voice, who's who. They never save passwords or keys, and you can read, edit or clear every note."],
-    ["Can agents work on a schedule?", "Yes. Write something like “every Monday at 9, summarise last week's signups” and the agent sets up a routine. It shows on the board, where you can run it now, pause it or delete it."],
-    ["Will an agent do something without asking?", "Not unless you let it. By default, before posting, sending, paying, deleting or publishing, the agent raises its hand on the board and waits for your OK. On Auto, a reviewer lets through what plainly matches what you asked and still checks the rest with you. Emails always wait for your OK."],
-    ["What does it cost?", `${TRIAL_OPEN ? "Your first 3 days are free, no card needed: the trial starts with your first request to an agent and includes 40 answers and 3 computer tasks. After that, plans" : "Plans"} are $19, $59 or $100 a month. Each includes your own cloud computer and a monthly amount of agent answers and computer tasks; the bigger the plan, the more your agents can do. Change or cancel any time.`],
-    ["What if I run out?", "Your agents tell you on the board when the month's answers or computer tasks are used up. Upgrade in a click, or they start over on the 1st."],
-    ["Who pays on a shared board?", "The board's owner. Agents on your boards work on your plan, whoever asks them, so the people you invite never need a plan of their own."],
+    ["What is Pompi?", "A shared whiteboard, like FigJam, with an AI team on it. You drop in your ideas and the sites you like, and the team designs your website or app, builds it, puts it live and keeps it updated, right on the board where you can watch."],
+    ["Do I need to know how to code?", "No. You write or say what you want in plain words, the way you'd tell a friend who builds websites. The team asks what it needs, shows you the plan and the look, and only puts it live when you say yes."],
+    ["Where does my site live, and who owns it?", "On your own free Vercel account, so it's yours. If you don't have one, the team opens the sign-up page on the board's computer and walks you through it: it takes a couple of minutes, and they never type your passwords."],
+    ["Can I use my own domain?", "Yes. When you're ready, ask the team and they'll walk you through buying or connecting a domain like yourcafe.com, step by step on the board's computer. You pay the domain company directly."],
+    ["How do I change my site later?", "Open its board and write what's changed: new hours, a new menu, a sale this weekend. The team makes the change, checks it, and puts it live once you say yes. It remembers your site, so you never start over."],
+    ["I build sites for clients. Can they join?", "Yes. Share the board's link and your client joins free: they pin what they like, answer the team's questions and approve the site. You steer, and the agents do the building. One board per client keeps everything for later changes."],
+    ["Can it build apps too?", "Yes. Start an App idea board for things like booking pages, sign-ups or a small tool. The same team plans it with you, builds it and puts it live."],
+    ["Can the team do other work too?", "Yes. The same agents write posts and emails, have their own email addresses, research the web, use your apps (Gmail, Notion, Slack and 250+ more) and run routines on a schedule."],
+    ["Will an agent do something without asking?", "Not unless you let it. By default, before putting a site live, posting, sending, paying or deleting, the agent raises its hand on the board and waits for your OK. On Auto, a reviewer lets through what plainly matches what you asked and still checks the rest with you."],
+    ["Which AI models does it use?", "Good ones are included. You can also pick one per agent from OpenAI, Anthropic, Google, or hundreds more through OpenRouter, and add your own API keys if you like."],
+    ["What does it cost?", `${TRIAL_OPEN ? "Your first 3 days are free, no card needed: the trial starts with your first request to an agent and includes 40 answers and 3 computer tasks. After that, plans" : "Plans"} are $19, $59 or $100 a month. Each includes your own cloud computer and a monthly amount of agent answers and computer tasks. Hosting on Vercel's free plan costs nothing. Change or cancel any time.`],
+    ["Who pays on a shared board?", "The board's owner. Agents on your boards work on your plan, whoever asks them, so clients and friends you invite never need a plan of their own."],
     ["Can I run it myself?", "Yes. Pompi is open source under the MIT license. Run it with your own keys, read every line, and change whatever you like."],
   ];
   return (
@@ -647,19 +732,19 @@ function FinalCta() {
       <div className="relative overflow-hidden rounded-[36px] bg-ink px-8 py-20 text-center text-white sm:py-24">
         <div className="pointer-events-none absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1.3px)", backgroundSize: "22px 22px" }} />
         <div className="pointer-events-none absolute top-10 left-[8%] hidden rotate-[-8deg] rounded-[3px] bg-[#FFE48C] p-4 text-left text-[15px] leading-tight font-semibold text-ink shadow-xl md:block">
-          ship the
+          a site for
           <br />
-          landing page
+          my café
         </div>
         <div className="pointer-events-none absolute right-[8%] bottom-12 hidden rotate-[6deg] rounded-[3px] bg-[#A6D9FF] p-4 text-left text-[15px] leading-tight font-semibold text-ink shadow-xl md:block">
-          research
+          make it look
           <br />
-          competitors
+          like this ↗
         </div>
         <div className="relative">
           <LogoMark className="mx-auto size-14" />
-          <h2 className="mx-auto mt-7 max-w-2xl text-[clamp(2.4rem,5vw,4rem)] leading-[0.98] font-bold tracking-[-0.05em] text-balance">Put your AI team on the board.</h2>
-          <p className="mx-auto mt-5 max-w-md text-[17px] leading-relaxed text-white/60">Start a board, add a teammate, and write your first task. It takes a minute.</p>
+          <h2 className="mx-auto mt-7 max-w-2xl text-[clamp(2.4rem,5vw,4rem)] leading-[0.98] font-bold tracking-[-0.05em] text-balance">Your website starts on a whiteboard.</h2>
+          <p className="mx-auto mt-5 max-w-md text-[17px] leading-relaxed text-white/60">Open a New website board, drop in what you like, and write “make my site”. Your team takes it from there.</p>
           <div className="mt-9 flex flex-col items-center">
             <StartButton big light />
             <Reassure light />
@@ -683,7 +768,7 @@ function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
           <Logo />
-          <p className="mt-3 max-w-xs text-[14px] leading-relaxed text-muted">A shared whiteboard where your teammates are AI agents.</p>
+          <p className="mt-3 max-w-xs text-[14px] leading-relaxed text-muted">The whiteboard that builds your website.</p>
         </div>
         {cols.map((c) => (
           <div key={c.title}>

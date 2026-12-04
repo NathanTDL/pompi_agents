@@ -6,8 +6,8 @@ import "./globals.css";
 import { ConvexClientProvider } from "@/components/providers/convex-provider";
 
 export const metadata: Metadata = {
-  title: "Pompi — your AI teammates on an infinite canvas",
-  description: "Pompi is like FigJam, but your teammates are AI agents. Write what you want on the canvas, and the right agent walks over and does it.",
+  title: "Pompi — the whiteboard that builds your website",
+  description: "Drop in your ideas and the sites you love. Your AI team designs your website, builds it, puts it live and keeps it updated, right on the board. No code needed.",
   applicationName: "Pompi",
 };
 

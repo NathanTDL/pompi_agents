@@ -12,10 +12,10 @@ import { Pom } from "@/components/canvas/pom";
 type Job = { name: string; role: string; color: string; sticky: string; icon: LucideIcon; job: string; note: string; tools: string[] };
 
 const JOBS: Job[] = [
-  { name: "Dev", role: "Engineer", color: "#14AE5C", sticky: "#B3EFBD", icon: Code2, job: "Builds and ships pages on its own computer.", note: "turn these notes into a landing page", tools: ["github", "vercel"] },
-  { name: "Juno", role: "Copywriter", color: "#FF24BD", sticky: "#FFBDF2", icon: PenLine, job: "Writes posts, pages and emails in your voice.", note: "3 tweets for Friday's launch", tools: ["x", "notion"] },
-  { name: "Rae", role: "Researcher", color: "#0D99FF", sticky: "#A6D9FF", icon: Search, job: "Digs up the facts and brings back the links.", note: "what do our competitors charge?", tools: ["googledrive", "notion"] },
-  { name: "Ivy", role: "Designer", color: "#FF8A00", sticky: "#FFD3A8", icon: Palette, job: "Sketches layouts and makes the images.", note: "a cover image for the blog post", tools: ["figma"] },
+  { name: "Dev", role: "Builder", color: "#14AE5C", sticky: "#B3EFBD", icon: Code2, job: "Builds your site on its own computer and puts it live.", note: "make my site from these", tools: ["github", "vercel"] },
+  { name: "Ivy", role: "Designer", color: "#FF8A00", sticky: "#FFD3A8", icon: Palette, job: "Turns the sites you like into your look.", note: "make it feel like the first one", tools: ["figma"] },
+  { name: "Juno", role: "Copywriter", color: "#FF24BD", sticky: "#FFBDF2", icon: PenLine, job: "Writes your pages, posts and emails in your voice.", note: "write our about page", tools: ["x", "notion"] },
+  { name: "Rae", role: "Researcher", color: "#0D99FF", sticky: "#A6D9FF", icon: Search, job: "Looks at what others near you do, with links.", note: "what do cafés nearby charge?", tools: ["googledrive", "notion"] },
   { name: "Sal", role: "Sales", color: "#F24822", sticky: "#FFC7BA", icon: Send, job: "Finds leads and drafts the follow-ups.", note: "find 20 founders who'd love this", tools: ["hubspot", "gmail"] },
   { name: "Mo", role: "Inbox", color: "#7B4DFF", sticky: "#DCCCFF", icon: Inbox, job: "Sorts your email and drafts the replies.", note: "answer the support emails", tools: ["gmail", "slack"] },
   { name: "Theo", role: "Chief of staff", color: "#0FA394", sticky: "#AFF4E6", icon: CalendarCheck, job: "Plans the week and hands out the work.", note: "split the launch into tasks", tools: ["linear", "googlecalendar"] },
@@ -26,14 +26,14 @@ export function Jobs() {
     <section id="roles" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-32 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="inline-flex items-center font-mono text-[12px] font-semibold tracking-[0.14em] text-muted uppercase">Pick your team</p>
+          <p className="inline-flex items-center font-mono text-[12px] font-semibold tracking-[0.14em] text-muted uppercase">Meet your team</p>
           <h2 className="mt-4 text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1] font-bold tracking-[-0.045em] text-balance">
-            Give every Pom a job.
+            Four to build your site.
             <br />
-            <span className="text-black/35">Then just talk to it.</span>
+            <span className="text-black/35">More whenever you need them.</span>
           </h2>
         </div>
-        <p className="max-w-sm text-[17px] leading-relaxed text-muted">Start from a role or write your own in a sentence. Each Pom gets a name, its own email and the tools you allow.</p>
+        <p className="max-w-sm text-[17px] leading-relaxed text-muted">Website boards start with Dev, Ivy, Juno and Rae. Add a role in a sentence, like sales or support: each Pom gets a name, its own email and the tools you allow.</p>
       </div>
 
       <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
