@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { Caveat } from "next/font/google";
-import { ArrowRight, Brain, Check, ChevronDown, Globe, KeyRound, Mail, Palette, Repeat, ShieldCheck, Sparkles, SquareTerminal, X } from "lucide-react";
+import { ArrowRight, CalendarCheck, Check, ChevronDown, Globe, ImageIcon, PenLine, Search, ShoppingBag, Smartphone, Sparkles, UtensilsCrossed, X } from "lucide-react";
 import { Logo, LogoMark, GithubMark } from "@/components/brand/logo";
 import { Pom } from "@/components/canvas/pom";
 import { HeroDemo } from "@/components/landing/hero-demo";
-import { Jobs } from "@/components/landing/jobs";
-import { RotatingWord } from "@/components/landing/rotating-word";
+import { Showcase } from "@/components/landing/showcase";
 import { features, PAID_PLANS, PLANS, TRIAL_OPEN } from "@/convex/plans";
 
 const GITHUB = "https://github.com/NathanTDL/pompi_agents";
@@ -18,11 +17,11 @@ export default function Home() {
     <div className="pompi-grain min-h-dvh overflow-x-hidden bg-[#FAF9F6] text-ink">
       <Nav />
       <Hero />
+      <Examples />
       <Steps />
+      <Needs />
+      <Team />
       <Audiences />
-      <Jobs />
-      <Features />
-      <Rules />
       <Compare />
       <Pricing />
       <Faq />
@@ -43,7 +42,7 @@ function StartButton({ big, light }: { big?: boolean; light?: boolean }) {
         light ? "bg-white text-ink hover:bg-white/90" : "bg-ink text-white shadow-[0_14px_30px_-14px_rgba(22,21,26,0.8)] hover:bg-black"
       }`}
     >
-      {TRIAL_OPEN ? "Start free" : "Get started"} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+      {TRIAL_OPEN ? "Start free" : "Start your website"} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
     </Link>
   );
 }
@@ -74,9 +73,8 @@ function Nav() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <Logo />
         <nav className="hidden items-center gap-8 text-[14px] font-medium text-ink-2 md:flex">
+          <a href="#examples" className="hover:text-ink">Examples</a>
           <a href="#how" className="hover:text-ink">How it works</a>
-          <a href="#features" className="hover:text-ink">Features</a>
-          <a href="#models" className="hover:text-ink">Models</a>
           <a href="#pricing" className="hover:text-ink">Pricing</a>
           <a href="#faq" className="hover:text-ink">FAQ</a>
         </nav>
@@ -101,32 +99,26 @@ function Nav() {
 function Hero() {
   return (
     <section className="relative">
-      <div className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-24">
+      <div className="mx-auto max-w-6xl px-5 pt-16 text-center sm:px-8 sm:pt-24">
         <div className="animate-fade-up">
-          <Tag tone="sticky">
-            <span>
-              Like <RotatingWord />, with an AI team that builds
-            </span>
-          </Tag>
+          <Tag tone="sticky">No code. No designer. No agency.</Tag>
         </div>
-        <h1 className="mt-7 max-w-5xl animate-fade-up text-[clamp(2.9rem,7.6vw,6rem)] leading-[0.95] font-bold tracking-[-0.055em] [animation-delay:80ms]">
+        <h1 className="mx-auto mt-7 max-w-5xl animate-fade-up text-[clamp(2.9rem,7.6vw,6rem)] leading-[0.95] font-bold tracking-[-0.055em] [animation-delay:80ms]">
           The whiteboard that{" "}
           <br className="hidden sm:block" />
           <span className="text-black/35">builds your website.</span>
         </h1>
-        <div className="mt-8 grid animate-fade-up items-end gap-8 [animation-delay:160ms] lg:grid-cols-[1fr_auto]">
-          <p className="max-w-xl text-[clamp(1.05rem,1.5vw,1.2rem)] leading-relaxed text-pretty text-ink-2">
-            Drop in your ideas and the sites you love. Your AI team designs it, builds it, puts it live and keeps it updated, right on the board where you can watch. No code needed. For your business, or for your clients.
-          </p>
-          <div className="lg:text-right">
-            <div className="flex flex-wrap items-center gap-3 lg:justify-end">
-              <StartButton big />
-              <a href={GITHUB} className="inline-flex h-14 items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-ink hover:bg-black/[0.05]">
-                <GithubMark className="size-[18px]" /> Star on GitHub
-              </a>
-            </div>
-            <Reassure />
+        <p className="mx-auto mt-7 max-w-2xl animate-fade-up text-[clamp(1.05rem,1.6vw,1.25rem)] leading-relaxed text-pretty text-ink-2 [animation-delay:160ms]">
+          Show it the sites you love and tell it about your business. An AI team designs your site, builds it and puts it live. When something changes, just say so.
+        </p>
+        <div className="mt-9 flex animate-fade-up flex-col items-center [animation-delay:200ms]">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <StartButton big />
+            <a href="#examples" className="inline-flex h-14 items-center rounded-full px-5 text-[15px] font-semibold text-ink hover:bg-black/[0.05]">
+              See examples
+            </a>
           </div>
+          <Reassure />
         </div>
       </div>
 
@@ -194,21 +186,40 @@ function AppChrome() {
   );
 }
 
+/* ---------------- examples ---------------- */
+
+function Examples() {
+  return (
+    <section id="examples" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-32 sm:px-8">
+      <div className="text-center">
+        <Tag>Examples</Tag>
+        <H2 className="mx-auto mt-4 max-w-3xl">
+          A site that looks like yours, <span className="text-black/35">not a template.</span>
+        </H2>
+        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Every site starts from what you show the team: the sites you like, your photos and your own words. So no two come out the same.</p>
+      </div>
+      <Showcase />
+    </section>
+  );
+}
+
+/* ---------------- how it works ---------------- */
+
 function Steps() {
   const steps = [
     {
-      title: "Drop in what you like",
-      body: "Paste screenshots and links of sites you love, your logo and photos, and a few notes about you. That's the brief.",
+      title: "Show what you like",
+      body: "Paste the sites you love, your logo and photos, and a few words about your business. That's the whole brief.",
       visual: (
         <div className="relative flex h-full items-center justify-center">
-          <div className="absolute top-8 left-[18%] w-[112px] rotate-[-5deg] overflow-hidden rounded-lg bg-white shadow-md ring-1 ring-black/[0.06]">
+          <div className="absolute top-8 left-[16%] w-[112px] rotate-[-5deg] overflow-hidden rounded-lg bg-white shadow-md ring-1 ring-black/[0.06]">
             <div className="h-[56px] bg-gradient-to-br from-[#8A5A3C] to-[#2B1A10]" />
             <div className="space-y-1 p-2">
               <div className="h-1.5 w-3/4 rounded-full bg-black/20" />
               <div className="h-1.5 w-1/2 rounded-full bg-black/10" />
             </div>
           </div>
-          <div className="absolute top-12 right-[16%] w-[112px] rotate-[4deg] overflow-hidden rounded-lg bg-[#F7F1E8] p-2 shadow-md ring-1 ring-black/[0.06]">
+          <div className="absolute top-12 right-[14%] w-[112px] rotate-[4deg] overflow-hidden rounded-lg bg-[#F7F1E8] p-2 shadow-md ring-1 ring-black/[0.06]">
             <div className="h-2 w-2/3 rounded-full bg-[#3B2416]/60" />
             <div className="mt-1.5 grid grid-cols-3 gap-1">
               {["#C8813A", "#7A8B5C", "#E2C9A6"].map((c) => (
@@ -221,30 +232,11 @@ function Steps() {
       ),
     },
     {
-      title: "Talk it through",
-      body: "Write or say what you want. Your team asks what's missing, then puts the plan and the look on the board for you to see.",
-      visual: (
-        <div className="flex h-full flex-col items-center justify-center gap-2.5 px-6">
-          <span className="text-[19px] font-semibold tracking-[-0.01em]">
-            Dev, make my site<span className="ml-0.5 inline-block h-5 w-[2px] translate-y-0.5 animate-blink bg-figblue" />
-          </span>
-          <div className="w-full max-w-[220px] rounded-xl bg-white p-2.5 shadow-sm ring-1 ring-black/[0.05]">
-            <p className="text-[10.5px] font-semibold text-[#FF8A00]">Ivy · The look</p>
-            <div className="mt-1.5 flex gap-1">
-              {["#3B2416", "#C8813A", "#F4E9DA", "#7A8B5C"].map((c) => (
-                <span key={c} className="h-5 flex-1 rounded ring-1 ring-black/[0.06]" style={{ background: c }} />
-              ))}
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
       title: "Say yes, and it's live",
-      body: "Watch it get built on the team's computer. Nothing goes public until you say so; then you get the link to share.",
+      body: "The team designs it, writes it and builds it while you watch. Nothing goes public until you say so. Then you get your link.",
       visual: (
         <div className="relative flex h-full items-center justify-center">
-          <div className="w-[220px] rounded-xl bg-white p-3 shadow-[0_12px_26px_-14px_rgba(0,0,0,0.35)] ring-1 ring-black/[0.05]">
+          <div className="w-[230px] rounded-xl bg-white p-3 shadow-[0_12px_26px_-14px_rgba(0,0,0,0.35)] ring-1 ring-black/[0.05]">
             <p className="text-[11px] font-semibold text-[#14AE5C]">Dev · Ready</p>
             <p className="mt-1 text-[12.5px] leading-snug">Built from your picks. Put it live?</p>
             <div className="mt-2 flex gap-1.5">
@@ -259,8 +251,8 @@ function Steps() {
       ),
     },
     {
-      title: "Change it any time",
-      body: "New hours, a new menu, a sale this weekend: write it on the board in plain words, and the team updates the live site.",
+      title: "Change it in plain words",
+      body: "New hours, a new menu, a sale this weekend: write it on the board, and the team updates your live site.",
       visual: (
         <div className="flex h-full flex-col items-center justify-center gap-2.5 px-6">
           <span className="text-[17px] font-semibold tracking-[-0.01em]">Open at 8 on Sundays now</span>
@@ -275,27 +267,103 @@ function Steps() {
     },
   ];
   return (
-    <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-28 sm:px-8">
-      <Tag>How it works</Tag>
-      <H2 className="mt-4 max-w-3xl">
-        From what you like to a live site, <span className="text-black/35">without writing code.</span>
-      </H2>
-      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-32 sm:px-8">
+      <div className="text-center">
+        <Tag>How it works</Tag>
+        <H2 className="mx-auto mt-4 max-w-3xl">
+          Three steps. <span className="text-black/35">No code.</span>
+        </H2>
+      </div>
+      <div className="mt-12 grid gap-5 md:grid-cols-3">
         {steps.map((s, i) => (
           <div key={s.title} className="rounded-3xl bg-white p-2 ring-1 ring-black/[0.06]">
-            <div className="pompi-canvas h-44 overflow-hidden rounded-[20px]" style={{ backgroundSize: "18px 18px" }}>
+            <div className="pompi-canvas h-48 overflow-hidden rounded-[20px]" style={{ backgroundSize: "18px 18px" }}>
               {s.visual}
             </div>
             <div className="px-4 pt-5 pb-5">
               <p className="font-mono text-[12px] font-semibold text-muted">{`0${i + 1}`}</p>
-              <h3 className="mt-1.5 text-[19px] font-bold tracking-[-0.025em]">{s.title}</h3>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{s.body}</p>
+              <h3 className="mt-1.5 text-[21px] font-bold tracking-[-0.025em]">{s.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">{s.body}</p>
             </div>
           </div>
         ))}
       </div>
       <div className="mt-10 flex flex-col items-center">
         <StartButton />
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- what your site can do ---------------- */
+
+function Needs() {
+  const needs = [
+    { icon: UtensilsCrossed, color: "#C8813A", title: "Menu, prices and hours", body: "Kept up to date whenever you say." },
+    { icon: CalendarCheck, color: "#0D99FF", title: "Bookings and sign-ups", body: "Tables, chairs, classes and calls." },
+    { icon: ShoppingBag, color: "#F24822", title: "Sell online", body: "Products, prices and a way to pay." },
+    { icon: ImageIcon, color: "#7B4DFF", title: "Show your work", body: "Galleries and portfolios that load fast." },
+    { icon: PenLine, color: "#FF24BD", title: "Words in your voice", body: "Juno writes every page, never invents facts." },
+    { icon: Smartphone, color: "#14AE5C", title: "Great on phones", body: "Checked at phone size before it goes live." },
+    { icon: Search, color: "#0FA394", title: "Easy to find", body: "Titles and descriptions set up for Google." },
+    { icon: Globe, color: "#FF8A00", title: "Your own domain", body: "yourcafe.com, set up step by step." },
+  ];
+  return (
+    <section className="mx-auto max-w-6xl px-5 pt-32 sm:px-8">
+      <div className="text-center">
+        <Tag>Everything included</Tag>
+        <H2 className="mx-auto mt-4 max-w-3xl">
+          Everything your site needs, <span className="text-black/35">done for you.</span>
+        </H2>
+      </div>
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {needs.map((n) => (
+          <div key={n.title} className="rounded-3xl bg-white p-6 ring-1 ring-black/[0.06]">
+            <span className="flex size-11 items-center justify-center rounded-2xl" style={{ background: `color-mix(in srgb, ${n.color} 14%, white)` }}>
+              <n.icon className="size-[21px]" style={{ color: n.color }} strokeWidth={2.2} />
+            </span>
+            <h3 className="mt-5 text-[17px] font-bold tracking-[-0.02em]">{n.title}</h3>
+            <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{n.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- the team ---------------- */
+
+function Team() {
+  const team = [
+    { name: "Dev", role: "Builder", color: "#14AE5C", job: "Builds your site on its own computer and puts it live." },
+    { name: "Ivy", role: "Designer", color: "#FF8A00", job: "Turns the sites you like into your colours, fonts and layout." },
+    { name: "Juno", role: "Copywriter", color: "#FF24BD", job: "Writes your pages in your voice, from what you tell it." },
+    { name: "Rae", role: "Researcher", color: "#0D99FF", job: "Looks at what others near you do, so yours stands out." },
+  ];
+  return (
+    <section className="mx-auto max-w-6xl px-5 pt-32 sm:px-8">
+      <div className="relative overflow-hidden rounded-[36px] bg-ink px-6 py-16 text-white sm:px-12 sm:py-20">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{ backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1.3px)", backgroundSize: "22px 22px" }} />
+        <div className="relative">
+          <p className="font-mono text-[12px] font-semibold tracking-[0.14em] text-white/50 uppercase">Your team</p>
+          <h2 className="mt-4 max-w-3xl text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1] font-bold tracking-[-0.045em] text-balance">
+            Four experts, <span className="text-white/40">on every website board.</span>
+          </h2>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {team.map((a) => (
+              <div key={a.name} className="rounded-3xl bg-white/[0.05] p-6 ring-1 ring-white/10">
+                <span className="flex size-14 items-center justify-center rounded-2xl" style={{ background: `color-mix(in srgb, ${a.color} 25%, transparent)` }}>
+                  <Pom color={a.color} size={46} head />
+                </span>
+                <p className="mt-5 text-[20px] font-bold tracking-[-0.02em]">
+                  {a.name} <span className="text-[14px] font-medium text-white/45">{a.role}</span>
+                </p>
+                <p className="mt-1.5 text-[14.5px] leading-relaxed text-white/60">{a.job}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 max-w-2xl text-[15px] leading-relaxed text-white/55">They ask before anything goes public, remember your site for next time, and can also write your posts and emails. Add more teammates whenever you need them.</p>
+        </div>
       </div>
     </section>
   );
@@ -308,15 +376,15 @@ function Audiences() {
     {
       tag: "For your business",
       title: "Your site, without hiring anyone.",
-      body: "Cafés, shops, salons, studios: tell the team about you, show what you like, and get a site that looks like yours, not a template. When something changes, just write it on the board.",
-      points: ["No code and no design skills", "It's yours: on your own free Vercel account", "Updates in plain words, any time"],
+      body: "Tell the team about you, show what you like, and get a site that looks like yours. When something changes, just write it on the board.",
+      points: ["No code and no design skills", "It's yours, on your own free Vercel account", "Updates in plain words, any time"],
       color: "#14AE5C",
       bg: "#E9F8EE",
     },
     {
       tag: "For freelancers",
       title: "Build sites for clients, faster.",
-      body: "Invite your client to the board. They pin what they like and answer the team's questions; you steer, the agents build, and they approve it before it goes live.",
+      body: "Invite your client to the board. They pin what they like and answer the team's questions; you steer, the agents build, and the client approves before it goes live.",
       points: ["Clients join free with a link", "References, feedback and approvals in one place", "One board per client, kept for every change after"],
       color: "#7B4DFF",
       bg: "#F1EBFF",
@@ -355,229 +423,23 @@ function Audiences() {
   );
 }
 
-/* ---------------- features ---------------- */
-
-/** A feature: a small picture of it on a bit of board, then what it does. */
-function Tile({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col rounded-3xl bg-white p-2 ring-1 ring-black/[0.06]">
-      <div className="pompi-canvas flex h-44 items-center justify-center overflow-hidden rounded-[20px] px-5" style={{ backgroundSize: "18px 18px" }}>
-        {children}
-      </div>
-      <div className="px-4 pt-5 pb-5">
-        <h3 className="text-[19px] font-bold tracking-[-0.025em]">{title}</h3>
-        <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{body}</p>
-      </div>
-    </div>
-  );
-}
-
-const chip = "inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12.5px] font-semibold whitespace-nowrap shadow-[0_6px_14px_-10px_rgba(22,21,26,0.5)] ring-1 ring-black/[0.06]";
-
-function Features() {
-  return (
-    <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-32 sm:px-8">
-      <div className="text-center">
-        <Tag>More than a site builder</Tag>
-        <H2 className="mx-auto mt-4 max-w-3xl">
-          Not a template. <span className="text-black/35">A team that builds it for you.</span>
-        </H2>
-        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Every board comes with a designer, a writer, a researcher and a builder with its own computer. You see all of it happen on the board.</p>
-      </div>
-      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <Tile title="Built on a real computer" body="Dev builds your site on the team's own cloud computer, checks it on a phone-sized screen, and puts it live. Watch the screen as it works, or take over.">
-          <div className="w-full max-w-[290px] overflow-hidden rounded-xl bg-white shadow-[0_14px_30px_-16px_rgba(22,21,26,0.45)] ring-1 ring-black/[0.06]">
-            <div className="flex items-center gap-1.5 border-b border-black/[0.06] px-3 py-2">
-              <Globe className="size-3 text-muted" />
-              <span className="truncate text-[11px] text-muted">kaffa-house.vercel.app</span>
-            </div>
-            <div className="space-y-1 px-3 py-2.5 font-mono text-[10.5px] leading-snug">
-              <p className="truncate">$ npm run build</p>
-              <p className="truncate text-muted">Checking it at phone size…</p>
-              <p className="flex items-center gap-1 truncate pt-1 text-[#14AE5C]">
-                <SquareTerminal className="size-3" /> ✓ Live in 40s
-              </p>
-            </div>
-          </div>
-        </Tile>
-        <Tile title="Designed from your picks" body="Ivy turns the sites you pinned into a look: colours, fonts and layout, and says which of your picks each choice comes from. Not a template everyone else has.">
-          <div className="w-full max-w-[250px] rounded-xl bg-white p-3.5 shadow-[0_14px_30px_-16px_rgba(22,21,26,0.45)] ring-1 ring-black/[0.06]">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#FF8A00]">
-              <Palette className="size-3" /> Ivy · The look
-            </p>
-            <div className="mt-2 flex gap-1.5">
-              {["#3B2416", "#C8813A", "#F4E9DA", "#7A8B5C"].map((c) => (
-                <span key={c} className="h-7 flex-1 rounded-lg ring-1 ring-black/[0.06]" style={{ background: c }} />
-              ))}
-            </div>
-            <p className="mt-2 text-[12px] leading-snug text-muted">Fraunces and Inter. Big photos, from your first pick.</p>
-          </div>
-        </Tile>
-        <Tile title="It remembers your site" body="Where it's built, the live link, the look you chose, your hours: the team keeps short notes, so a change next month picks up right where it left off.">
-          <div className="flex flex-col items-center gap-2">
-            <span className={chip}>
-              <Brain className="size-3.5 text-[#7B4DFF]" /> Site: kaffa-house.vercel.app
-            </span>
-            <span className={`${chip} -translate-x-5`}>
-              <Brain className="size-3.5 text-[#7B4DFF]" /> Look: dark roast, serif
-            </span>
-            <span className={`${chip} translate-x-4`}>
-              <Brain className="size-3.5 text-[#7B4DFF]" /> Voice: warm, short
-            </span>
-          </div>
-        </Tile>
-        <Tile title="A team, side by side" body="Juno writes the words in your voice, Rae looks at what others in your area do, Ivy picks the look and Dev builds. All at once, all on the board.">
-          <div className="flex items-center gap-3">
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-[#DDF6E5]">
-              <Pom color="#14AE5C" size={46} head />
-            </span>
-            <ArrowRight className="size-4 text-black/30" />
-            <div className="flex flex-col gap-2">
-              {[
-                ["#FF24BD", "#FFE6F8", "Juno writes the words"],
-                ["#FF8A00", "#FFEBD6", "Ivy picks the look"],
-              ].map(([c, bg, t]) => (
-                <span key={t} className="flex items-center gap-2 rounded-full bg-white py-1 pr-3 pl-1 text-[12px] font-semibold shadow-sm ring-1 ring-black/[0.06]">
-                  <span className="flex size-6 items-center justify-center rounded-full" style={{ background: bg }}>
-                    <Pom color={c} size={20} head />
-                  </span>
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        </Tile>
-        <Tile title="Apps too, not just sites" body="Booking pages, sign-ups, small tools for your business or your next idea: start an App idea board and the same team plans it, builds it and puts it live.">
-          <div className="w-full max-w-[250px] rounded-xl bg-white p-3.5 shadow-[0_14px_30px_-16px_rgba(22,21,26,0.45)] ring-1 ring-black/[0.06]">
-            <p className="text-[11px] font-semibold text-muted">Book a table</p>
-            <div className="mt-2 grid grid-cols-3 gap-1.5">
-              {["Fri 7pm", "Sat 8pm", "Sun 1pm"].map((d, i) => (
-                <span key={d} className={`rounded-lg px-1.5 py-1.5 text-center text-[11px] font-semibold ${i === 1 ? "bg-ink text-white" : "bg-black/[0.04]"}`}>
-                  {d}
-                </span>
-              ))}
-            </div>
-            <span className="mt-2.5 block rounded-lg bg-[#C8813A] py-1.5 text-center text-[11.5px] font-semibold text-white">Book for 2</span>
-          </div>
-        </Tile>
-        <Tile title="And everything else" body="The same team writes your posts and emails, answers from its own email address, works with your apps and runs routines like “every Monday, add this week's specials”.">
-          <div className="flex flex-col items-center gap-2">
-            <span className={chip}>
-              <Mail className="size-3.5 text-[#FF24BD]" /> 3 posts for the opening
-            </span>
-            <span className={`${chip} -translate-x-4`}>
-              <Repeat className="size-3.5 text-[#0D99FF]" /> Every Monday: specials
-            </span>
-            <span className={`${chip} translate-x-5`}>
-              <Globe className="size-3.5 text-[#14AE5C]" /> What do cafés nearby charge?
-            </span>
-          </div>
-        </Tile>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------- models and limits ---------------- */
-
-function Rules() {
-  const dark = "rounded-3xl bg-white/[0.04] p-2 ring-1 ring-white/10";
-  const stage = "flex h-44 items-center justify-center overflow-hidden rounded-[20px] bg-white/[0.04] px-5";
-  return (
-    <section id="models" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-32 sm:px-8">
-      <div className="relative overflow-hidden rounded-[36px] bg-ink px-6 py-16 text-white sm:px-12 sm:py-20">
-        <div className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{ backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1.3px)", backgroundSize: "22px 22px" }} />
-        <div className="relative">
-          <p className="font-mono text-[12px] font-semibold tracking-[0.14em] text-white/50 uppercase">Your models, your rules</p>
-          <h2 className="mt-4 max-w-4xl text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1] font-bold tracking-[-0.045em]">
-            Any model.
-            <br />
-            <span className="text-white/40">Your keys. Your limits.</span>
-          </h2>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            <div className={dark}>
-              <div className={`${stage} flex-wrap content-center gap-2`}>
-                {["Claude Sonnet 5.5", "GPT-6.2 Sol", "Gemini Pro", "Kimi K3", "Qwen 4 Max", "DeepSeek V4"].map((m, i) => (
-                  <span key={m} className={`rounded-full px-3 py-1.5 text-[12.5px] font-semibold ${i === 0 ? "bg-white text-ink" : "bg-white/10 text-white/80"}`}>
-                    {m}
-                  </span>
-                ))}
-              </div>
-              <div className="px-4 pt-5 pb-5">
-                <h3 className="text-[19px] font-bold tracking-[-0.025em]">A model for each agent</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-white/55">Claude for code, GPT for research, Gemini for speed: pick per agent from OpenAI, Anthropic, Google and OpenRouter.</p>
-              </div>
-            </div>
-            <div className={dark}>
-              <div className={`${stage} flex-col gap-2`}>
-                {[
-                  ["Anthropic", "••••3f2a", true],
-                  ["OpenRouter", "••••9c01", true],
-                  ["OpenAI", "Included", false],
-                ].map(([n, v, own]) => (
-                  <span key={String(n)} className="flex w-full max-w-[240px] items-center gap-2 rounded-xl bg-white/[0.07] px-3 py-2 text-[12.5px]">
-                    <KeyRound className="size-3.5 text-white/50" />
-                    <span className="font-semibold">{n}</span>
-                    <span className={`ml-auto font-mono text-[11.5px] ${own ? "text-[#5BE39A]" : "text-white/50"}`}>{v}</span>
-                  </span>
-                ))}
-              </div>
-              <div className="px-4 pt-5 pb-5">
-                <h3 className="text-[19px] font-bold tracking-[-0.025em]">Bring your own keys</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-white/55">Use the models in your plan, or add your own API key for any provider. It&apos;s stored encrypted and used only for your agents.</p>
-              </div>
-            </div>
-            <div className={dark}>
-              <div className={`${stage} flex-col gap-3`}>
-                <div className="flex gap-1 rounded-full bg-white/10 p-1 text-[11.5px] font-semibold">
-                  {["Ask first", "Auto", "Never ask"].map((m) => (
-                    <span key={m} className={`rounded-full px-3 py-1.5 ${m === "Auto" ? "bg-white text-ink" : "text-white/60"}`}>
-                      {m}
-                    </span>
-                  ))}
-                </div>
-                <div className="w-full max-w-[240px] rounded-xl bg-white p-3 text-ink">
-                  <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#14AE5C]">
-                    <ShieldCheck className="size-3.5" /> Dev wants to put it live
-                  </p>
-                  <p className="mt-1 text-[12.5px] leading-snug">Put the new menu on kaffa-house.vercel.app?</p>
-                  <div className="mt-2 flex gap-1.5">
-                    <span className="rounded-md bg-ink px-2 py-1 text-[10.5px] font-semibold text-white">Approve</span>
-                    <span className="rounded-md border border-black/10 px-2 py-1 text-[10.5px] font-semibold">Not now</span>
-                  </div>
-                </div>
-              </div>
-              <div className="px-4 pt-5 pb-5">
-                <h3 className="text-[19px] font-bold tracking-[-0.025em]">You set the limits</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-white/55">Agents ask before anything that publishes, sends, pays or deletes. Or turn on Auto: a reviewer lets through what plainly matches what you asked.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ---------------- compare ---------------- */
 
 function Compare() {
-  const chat = ["Pick a template, then fill it in yourself", "Looks like everyone else's site", "Every change after launch is on you", "Stuck? Read the help docs"];
-  const pompi = ["Show what you like; the team builds it", "Designed from your own picks", "Ask for changes in plain words", "A team that answers, right on the board"];
+  const builders = ["Pick a template, then fill it in yourself", "Looks like everyone else's site", "Every change after launch is on you"];
+  const pompi = ["Show what you like; the team builds it", "Designed from your own picks", "Ask for changes in plain words"];
   return (
     <section className="mx-auto max-w-6xl px-5 pt-32 sm:px-8">
       <div className="text-center">
         <Tag>Why Pompi</Tag>
-        <H2 className="mx-auto mt-4 max-w-3xl">
-          Not another site builder.
-        </H2>
-        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Site builders hand you a template and a to-do list. Pompi hands the work to a team, and shows you every step on one board.</p>
+        <H2 className="mx-auto mt-4 max-w-3xl">Not another site builder.</H2>
+        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Site builders hand you a template and a to-do list. Pompi hands the work to a team.</p>
       </div>
       <div className="mx-auto mt-12 grid max-w-4xl overflow-hidden rounded-3xl ring-1 ring-black/[0.07] md:grid-cols-2">
         <div className="bg-[#F1F0EC] p-8">
           <p className="text-[15px] font-semibold text-muted">Website builders</p>
           <ul className="mt-5 space-y-4">
-            {chat.map((c) => (
+            {builders.map((c) => (
               <li key={c} className="flex items-start gap-3 text-[15.5px] text-muted">
                 <X className="mt-0.5 size-[18px] shrink-0 text-black/30" /> {c}
               </li>
@@ -680,18 +542,15 @@ function Pricing() {
 
 function Faq() {
   const qs = [
-    ["What is Pompi?", "A shared whiteboard, like FigJam, with an AI team on it. You drop in your ideas and the sites you like, and the team designs your website or app, builds it, puts it live and keeps it updated, right on the board where you can watch."],
     ["Do I need to know how to code?", "No. You write or say what you want in plain words, the way you'd tell a friend who builds websites. The team asks what it needs, shows you the plan and the look, and only puts it live when you say yes."],
-    ["Where does my site live, and who owns it?", "On your own free Vercel account, so it's yours. If you don't have one, the team opens the sign-up page on the board's computer and walks you through it: it takes a couple of minutes, and they never type your passwords."],
-    ["Can I use my own domain?", "Yes. When you're ready, ask the team and they'll walk you through buying or connecting a domain like yourcafe.com, step by step on the board's computer. You pay the domain company directly."],
-    ["How do I change my site later?", "Open its board and write what's changed: new hours, a new menu, a sale this weekend. The team makes the change, checks it, and puts it live once you say yes. It remembers your site, so you never start over."],
-    ["I build sites for clients. Can they join?", "Yes. Share the board's link and your client joins free: they pin what they like, answer the team's questions and approve the site. You steer, and the agents do the building. One board per client keeps everything for later changes."],
+    ["How long does it take?", "Mostly as long as it takes you to show what you like. Fill in what you can on the board, write “make my site” and answer a few questions; the team builds while you watch. Changes after that are quick."],
+    ["Where does my site live, and who owns it?", "On your own free Vercel account, so it's yours. If you don't have one, the team opens the sign-up page on the board's computer and walks you through it. They never type your passwords."],
+    ["Can I use my own domain?", "Yes. Ask the team and they'll walk you through buying or connecting a domain like yourcafe.com, step by step. You pay the domain company directly."],
+    ["How do I change my site later?", "Open its board and write what's changed. The team makes the change, checks it, and puts it live once you say yes. It remembers your site, so you never start over."],
+    ["I build sites for clients. Can they join?", "Yes. Share the board's link and your client joins free: they pin what they like, answer the team's questions and approve the site. You steer, and the agents do the building."],
     ["Can it build apps too?", "Yes. Start an App idea board for things like booking pages, sign-ups or a small tool. The same team plans it with you, builds it and puts it live."],
-    ["Can the team do other work too?", "Yes. The same agents write posts and emails, have their own email addresses, research the web, use your apps (Gmail, Notion, Slack and 250+ more) and run routines on a schedule."],
-    ["Will an agent do something without asking?", "Not unless you let it. By default, before putting a site live, posting, sending, paying or deleting, the agent raises its hand on the board and waits for your OK. On Auto, a reviewer lets through what plainly matches what you asked and still checks the rest with you."],
-    ["Which AI models does it use?", "Good ones are included. You can also pick one per agent from OpenAI, Anthropic, Google, or hundreds more through OpenRouter, and add your own API keys if you like."],
-    ["What does it cost?", `${TRIAL_OPEN ? "Your first 3 days are free, no card needed: the trial starts with your first request to an agent and includes 40 answers and 3 computer tasks. After that, plans" : "Plans"} are $19, $59 or $100 a month. Each includes your own cloud computer and a monthly amount of agent answers and computer tasks. Hosting on Vercel's free plan costs nothing. Change or cancel any time.`],
-    ["Who pays on a shared board?", "The board's owner. Agents on your boards work on your plan, whoever asks them, so clients and friends you invite never need a plan of their own."],
+    ["What does it cost?", `${TRIAL_OPEN ? "Your first 3 days are free, no card needed. After that, plans" : "Plans"} are $19, $59 or $100 a month, and each includes the team's cloud computer. Hosting on Vercel's free plan costs nothing. Change or cancel any time.`],
+    ["Which AI models does it use?", "Good ones are included. You can also pick one per agent from OpenAI, Anthropic, Google, or hundreds more through OpenRouter, and add your own API keys."],
     ["Can I run it myself?", "Yes. Pompi is open source under the MIT license. Run it with your own keys, read every line, and change whatever you like."],
   ];
   return (
@@ -759,7 +618,7 @@ function FinalCta() {
 
 function Footer() {
   const cols = [
-    { title: "Product", links: [["How it works", "#how"], ["Features", "#features"], ["Models", "#models"], ["Pricing", "#pricing"], ["FAQ", "#faq"]] },
+    { title: "Product", links: [["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"], ["FAQ", "#faq"]] },
     { title: "Open source", links: [["GitHub", GITHUB], ["Report an issue", `${GITHUB}/issues`], ["MIT license", `${GITHUB}/blob/main/LICENSE`]] },
     { title: "Account", links: [["Sign in", "/login"], ["Your boards", "/app"]] },
   ];
