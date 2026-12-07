@@ -171,7 +171,8 @@ async function start(ctx: ActionCtx, requestId: Id<"requests">) {
       // Without the judge, the first agent answers.
       pick = { agentId: agents[0]?._id ?? null, why: `Judge failed: ${(e as Error).message}` };
     }
-  const agent = agents.find((a) => a._id === pick.agentId);
+  // It was written to the agents ("@ …"): when nobody's role fits best, the first agent (the lead) takes it.
+  const agent = agents.find((a) => a._id === pick.agentId) ?? (request.agentId ? undefined : agents[0]);
   const who = request.by.startsWith("agent:") || request.by === "email" ? c.ownerId : request.by;
   const via = request.email ? "email" : request.from ? "handoff" : "board";
   if (!agent) {

@@ -235,7 +235,7 @@ function Steps() {
       body: "New hours, a new menu, a sale this weekend: write it on the board, and the team updates your live site.",
       visual: (
         <div className="flex h-full flex-col items-center justify-center gap-2.5 px-6">
-          <span className="text-[17px] font-semibold tracking-[-0.01em]">Open at 8 on Sundays now</span>
+          <span className="text-[17px] font-semibold tracking-[-0.01em]">@Dev open at 8 on Sundays now</span>
           <span className="flex items-center gap-1.5 rounded-full bg-white py-1 pr-3 pl-1 text-[12px] font-semibold shadow-sm ring-1 ring-black/[0.06]">
             <span className="flex size-6 items-center justify-center rounded-full bg-[#DDF6E5]">
               <Pom color="#14AE5C" size={20} head />
@@ -523,7 +523,7 @@ function Pricing() {
 function Faq() {
   const qs = [
     ["Do I need to know how to code?", "No. You write or say what you want in plain words, the way you'd tell a friend who builds websites. The team asks what it needs, shows you the plan and the look, and only puts it live when you say yes."],
-    ["How long does it take?", "Mostly as long as it takes you to show what you like. Fill in what you can on the board, write “make my site” and answer a few questions; the team builds while you watch. Changes after that are quick."],
+    ["How long does it take?", "Mostly as long as it takes you to show what you like. Fill in what you can on the board, write “@Dev make my site” and answer a few questions; the team builds while you watch. Changes after that are quick."],
     ["Where does my site live, and who owns it?", "On your own free Vercel account, so it's yours. If you don't have one, the team opens the sign-up page on the board's computer and walks you through it. They never type your passwords."],
     ["Can I use my own domain?", "Yes. Ask the team and they'll walk you through buying or connecting a domain like yourcafe.com, step by step. You pay the domain company directly."],
     ["How do I change my site later?", "Open its board and write what's changed. The team makes the change, checks it, and puts it live once you say yes. It remembers your site, so you never start over."],
@@ -583,7 +583,7 @@ function FinalCta() {
         <div className="relative">
           <LogoMark className="mx-auto size-14" />
           <h2 className="mx-auto mt-7 max-w-2xl text-[clamp(2.4rem,5vw,4rem)] leading-[0.98] font-bold tracking-[-0.05em] text-balance">Your website starts on a whiteboard.</h2>
-          <p className="mx-auto mt-5 max-w-md text-[17px] leading-relaxed text-white/60">Open a New website board, drop in what you like, and write “make my site”. Your team takes it from there.</p>
+          <p className="mx-auto mt-5 max-w-md text-[17px] leading-relaxed text-white/60">Open a New website board, drop in what you like, and write “@Dev make my site”. Your team takes it from there.</p>
           <div className="mt-9 flex flex-col items-center">
             <StartButton big light />
             <Reassure light />

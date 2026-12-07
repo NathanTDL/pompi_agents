@@ -49,9 +49,10 @@ export type Candidate = { id: string; name: string; role: string; instructions: 
 export type Pick = { agentId: string | null; why: string };
 
 /**
- * Who on the team, if anyone, should take what was written. A name or
- * @mention at the start is certain; otherwise TypeSafe's Jev (calibrated, fast,
- * cheap) when there's a key, else one small OpenAI call.
+ * Who on the team should take what was written to the agents ("@ …", brain.ts
+ * `wrote`). A name is certain; otherwise TypeSafe's Jev (calibrated, fast,
+ * cheap) when there's a key, else one small OpenAI call. Null: nobody's role
+ * fits, and the caller gives it to the first agent.
  */
 export async function judge(text: string, team: Candidate[], context: string): Promise<Pick> {
   if (!team.length) return { agentId: null, why: "No agents on the board" };
@@ -75,14 +76,6 @@ async function jev(text: string, team: Candidate[], context: string): Promise<Pi
       model: "jev-latest",
       state: { written: text, nearby_on_the_board: context.slice(0, 1500), agents: Object.fromEntries(team.map((a) => [a.id, `${a.name}, ${a.role}`])) },
       questions: {
-        need: {
-          type: "choice",
-          instructions: "Someone wrote `written` on a shared whiteboard where AI agents work as teammates. Is it a question or request for the agents, or just a note, idea or label for the people on the board?",
-          criteria: {
-            agents: "A question or request for an agent to answer or do (e.g. 'is the site deployed?', 'craft launch post', 'summarise these')",
-            note: "A brainstorm idea, a label, a heading, a note to people: nothing for an agent to do",
-          },
-        },
         ...Object.fromEntries(
           team.map((a) => [
             a.id,
@@ -94,8 +87,7 @@ async function jev(text: string, team: Candidate[], context: string): Promise<Pi
     signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) return null;
-  const { answers } = (await res.json()) as { answers: Record<string, { type: string; choice?: string; noul?: number }> };
-  if (answers.need?.choice === "note") return { agentId: null, why: "A note, not a request" };
+  const { answers } = (await res.json()) as { answers: Record<string, { type: string; noul?: number }> };
   const ranked = team.map((a) => ({ a, p: answers[a.id]?.noul ?? 0 })).sort((x, y) => y.p - x.p);
   const top = ranked[0];
   if (!top || top.p < 0.2) return { agentId: null, why: "Nobody's role fits" };
@@ -104,13 +96,13 @@ async function jev(text: string, team: Candidate[], context: string): Promise<Pi
 
 async function viaModel(text: string, team: Candidate[], context: string): Promise<Pick> {
   const ids = team.map((a) => a.id);
-  const out = await respondJson<{ for_agents: boolean; agent: string; why: string }>({
+  const out = await respondJson<{ agent: string; why: string }>({
     model: LUNA(),
     effort: "low",
     name: "route",
     timeoutMs: 20_000,
     instructions:
-      "You route what people write on a shared whiteboard to their AI agent teammates. Decide if the text is a question or request for an agent (not a brainstorm idea, label, heading or note to people), and if so which agent's role fits it best. Be strict: short idea stickies like 'waitlist first' are notes, not requests.",
+      "You route what people write to their AI agent teammates on a shared whiteboard. It's for the agents: pick the agent whose role fits it best, or none if no role fits better than another.",
     input: JSON.stringify({
       written: text,
       nearby_on_the_board: context.slice(0, 1500),
@@ -119,14 +111,13 @@ async function viaModel(text: string, team: Candidate[], context: string): Promi
     schema: {
       type: "object",
       additionalProperties: false,
-      required: ["for_agents", "agent", "why"],
+      required: ["agent", "why"],
       properties: {
-        for_agents: { type: "boolean" },
         agent: { type: "string", enum: [...ids, "none"] },
         why: { type: "string" },
       },
     },
   });
-  if (!out.for_agents || out.agent === "none" || !ids.includes(out.agent)) return { agentId: null, why: out.why || "Not a request" };
+  if (out.agent === "none" || !ids.includes(out.agent)) return { agentId: null, why: out.why || "No role fits best" };
   return { agentId: out.agent, why: out.why };
 }

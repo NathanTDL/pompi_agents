@@ -118,7 +118,7 @@ function EmptyAgents({ onCreate }: { onCreate: (draft?: Partial<AgentDraft>) => 
       <div className="relative overflow-hidden rounded-[18px] bg-[#FAF9F6] px-4 pt-4 pb-4 ring-1 ring-black/[0.06]">
         <div className="pompi-canvas pointer-events-none absolute inset-0" style={{ backgroundSize: "14px 14px", backgroundColor: "transparent" }} />
         <div className="relative mx-auto h-[112px] w-[220px]">
-          <div className="pompi-sticky absolute top-5 left-[66px] flex size-[78px] -rotate-3 items-start rounded-[3px] bg-[#FFE48C] p-2.5 text-left text-[11px] leading-tight font-semibold">craft the launch post</div>
+          <div className="pompi-sticky absolute top-5 left-[66px] flex size-[78px] -rotate-3 items-start rounded-[3px] bg-[#FFE48C] p-2.5 text-left text-[11px] leading-tight font-semibold">@Juno craft the launch post</div>
           <FloatingCursor x={6} y={14} color="#14AE5C" name="Dev" delay="0s" />
           <FloatingCursor x={150} y={4} color="#FF24BD" name="Juno" delay="1.2s" />
           <FloatingCursor x={138} y={76} color="#FF8A00" name="Ivy" delay="2.1s" />
@@ -128,7 +128,7 @@ function EmptyAgents({ onCreate }: { onCreate: (draft?: Partial<AgentDraft>) => 
           <br />
           <span className="text-black/35">They work right here.</span>
         </p>
-        <p className="relative mt-2 text-[12.5px] leading-relaxed text-muted">Write what you need anywhere on the board, and the right agent walks over and does it.</p>
+        <p className="relative mt-2 text-[12.5px] leading-relaxed text-muted">Start a note with @ and what you need, like “@Juno write a post”, and that agent walks over and does it.</p>
         <button
           type="button"
           onClick={() => onCreate()}

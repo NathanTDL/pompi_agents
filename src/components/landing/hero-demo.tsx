@@ -67,7 +67,7 @@ export function HeroDemo() {
   }, []);
 
   // You ask for the site; Dev builds it while Ivy picks the look and Juno writes the words.
-  const q1 = typed("Dev, make my site", t, 600, 1700);
+  const q1 = typed("@Dev make my site", t, 600, 1700);
   const reply1 = typed("Built it from your picks: dark roast browns and big photos, like the first one. Put it live?", t, 7800, 9200);
   const approved = at(t, 10_300);
   const live = at(t, 12_800);
@@ -77,7 +77,7 @@ export function HeroDemo() {
   const look = at(t, 5200);
 
   // A week later: one line, and it's changed.
-  const q2 = typed("Open at 8 on Sundays now", t, 15_200, 16_600);
+  const q2 = typed("@Dev open at 8 on Sundays now", t, 15_200, 16_600);
   const reply2 = typed("Done, and it's live.", t, 18_600, 19_300);
   const changed = at(t, 18_300);
   const changing = at(t, 17_100, 18_300);

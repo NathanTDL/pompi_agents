@@ -207,7 +207,7 @@ function Summary({ boardId, feed }: { boardId: Id<"boards">; feed: Feed | undefi
     >
       <div className="rounded-xl bg-[#F7F6FA] px-3 py-2.5">
         {empty ? (
-          <p className="text-[12.5px] text-muted">Nothing here yet. Write something and your agents will pick it up.</p>
+          <p className="text-[12.5px] text-muted">Nothing here yet. Start a note with @ and your agents will pick it up.</p>
         ) : s?.points.length ? (
           <ul className="space-y-1.5">
             {s.points.map((p, i) => (

@@ -12,8 +12,10 @@ import { BUILD_TEMPLATES, type Template } from "./templates";
 /**
  * How a board's agents answer what people write on it:
  *
- * 1. Someone finishes writing a text or sticky; the canvas calls `wrote`.
- * 2. agent.ts asks the judge who it's for (ai.ts). A note for people is left alone.
+ * 1. Someone finishes writing a text or sticky that starts with "@"; the
+ *    canvas calls `wrote`. Anything else is for people, and stays theirs.
+ * 2. "@Name" is for that agent; a bare "@" goes to whoever's role fits (the
+ *    judge, ai.ts), or the first agent on the board.
  * 3. That agent's cursor walks over to the text (agentStates) and works on it
  *    with its tools (the web, its apps, the computer): its cards land beside
  *    the text as it goes, and its reply under it (`place`).
@@ -28,17 +30,27 @@ const PER_MINUTE = 20;
 /** How long a chain of hand-offs may get (Juno asks Dev, Dev asks Ivy, and that's it). */
 const MAX_DEPTH = 2;
 
+/**
+ * Only what starts with "@" is for the agents: "@Juno write the about page"
+ * goes to Juno, "@ what's left to do?" to whoever fits. Everything else on the
+ * board is for people, and no agent answers it. Voice is always for the agents.
+ */
+export const forAgents = (text: string) => /^@/.test(text.trim());
+
 export const wrote = mutation({
-  args: { boardId: v.id("boards"), itemId: v.string(), text: v.string(), tz: v.optional(v.string()) },
-  handler: async (ctx, { boardId, itemId, text, tz }) => {
+  args: { boardId: v.id("boards"), itemId: v.string(), text: v.string(), tz: v.optional(v.string()), voice: v.optional(v.boolean()) },
+  handler: async (ctx, { boardId, itemId, text, tz, voice }) => {
     const me = await requireMember(ctx, boardId);
     const said = text.trim().slice(0, MAX_TEXT);
-    if (said.length < 2) return null;
-    const agent = await ctx.db
+    if (said.length < 2 || (!voice && !forAgents(said))) return null;
+    const team = await ctx.db
       .query("agents")
       .withIndex("by_board", (q) => q.eq("boardId", boardId))
-      .first();
-    if (!agent) return null;
+      .collect();
+    if (!team.length) return null;
+    // "@Dev", "@dev," or its email handle: that agent, without asking the judge.
+    const name = /^@([^\s,:.!?]*)/.exec(said)?.[1]?.toLowerCase();
+    const named = name ? team.find((a) => a.name.toLowerCase() === name || a.handle === name) : undefined;
     // The same words on the same item were handled already (an edit that changed nothing).
     const last = await ctx.db
       .query("requests")
@@ -51,7 +63,16 @@ export const wrote = mutation({
       .withIndex("by_board", (q) => q.eq("boardId", boardId).gt("updatedAt", Date.now() - 60_000))
       .take(PER_MINUTE + 1);
     if (recent.length > PER_MINUTE) throw new ConvexError("Your agents are busy. Give them a moment.");
-    const requestId = await ctx.db.insert("requests", { boardId, itemId, text: said, by: me.userId, byName: me.name, status: "routing", ...(tz && tz.length < 64 ? { tz } : {}), updatedAt: Date.now() });
+    const requestId = await ctx.db.insert("requests", {
+      boardId,
+      itemId,
+      text: said,
+      by: me.userId,
+      byName: me.name,
+      ...(named ? { status: "working" as const, agentId: named._id, note: `Asked @${named.name}` } : { status: "routing" as const }),
+      ...(tz && tz.length < 64 ? { tz } : {}),
+      updatedAt: Date.now(),
+    });
     await ctx.scheduler.runAfter(0, internal.agent.run, { requestId });
     return requestId;
   },

@@ -29,7 +29,7 @@ export function templateItems(template: Template, author: string): Seed[] {
     case "website":
       return [
         text(0, -200, "Your new website", "xl", true),
-        text(0, -110, "Fill in what you can, paste anything you like the look of, then write \"Dev, make my site\".", "s"),
+        text(0, -110, "Fill in what you can, paste anything you like the look of, then write \"@Dev make my site\".", "s"),
         section(0, 0, 520, 820, "About you", "yellow"),
         sticky(40, 60, "What's the business, and what makes it different?", "yellow", author),
         sticky(40, 300, "Who visits the site, and what should they do there? (call, book, buy, visit)", "yellow", author),
@@ -44,7 +44,7 @@ export function templateItems(template: Template, author: string): Seed[] {
     case "app":
       return [
         text(0, -200, "Your app", "xl", true),
-        text(0, -110, "Write the idea down, paste apps you like, then write \"Dev, let's build it\".", "s"),
+        text(0, -110, "Write the idea down, paste apps you like, then write \"@Dev let's build it\".", "s"),
         section(0, 0, 520, 820, "The idea", "yellow"),
         sticky(40, 60, "What does it do, in one sentence?", "yellow", author),
         sticky(40, 300, "Who is it for, and what problem does it solve for them?", "yellow", author),
@@ -60,7 +60,7 @@ export function templateItems(template: Template, author: string): Seed[] {
     case "redesign":
       return [
         text(0, -200, "Your site, redesigned", "xl", true),
-        text(0, -110, "Paste your site's link, what you'd change, and sites you like, then write \"Dev, redesign it\".", "s"),
+        text(0, -110, "Paste your site's link, what you'd change, and sites you like, then write \"@Dev redesign it\".", "s"),
         section(0, 0, 520, 820, "Your site now", "yellow"),
         sticky(40, 60, "Your site's link", "yellow", author),
         sticky(40, 300, "What's wrong with it, or what's missing?", "yellow", author),

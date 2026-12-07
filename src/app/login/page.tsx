@@ -81,7 +81,7 @@ export default function LoginPage() {
         <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(60% 50% at 70% 0%, rgba(123,77,255,0.55), transparent 70%), radial-gradient(40% 40% at 10% 100%, rgba(255,36,189,0.25), transparent 70%)" }} />
         <div className="relative px-12 pt-14">
           <p className="text-[12px] font-semibold tracking-[0.18em] text-white/50 uppercase">Pompi</p>
-          <p className="mt-4 max-w-md text-[32px] leading-[1.08] font-bold tracking-[-0.035em] text-white">Write it on the board. The right agent walks over and does it.</p>
+          <p className="mt-4 max-w-md text-[32px] leading-[1.08] font-bold tracking-[-0.035em] text-white">Write @ and what you need. The right agent walks over and does it.</p>
         </div>
         <div className="relative mt-auto px-12 pb-12">
           <div className="pompi-window overflow-hidden rounded-2xl bg-white">

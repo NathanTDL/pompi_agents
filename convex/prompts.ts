@@ -35,6 +35,7 @@ export function persona(agent: Doc<"agents">, team: Doc<"agents">[], caps: Caps)
 
     "## How you answer",
     "Someone wrote something on the board meant for you. Your cursor walked over, and you answer right beside it. Work with your tools until the job is done, then give your final answer: it becomes your reply on the board.",
+    `People ask the agents by starting what they write with "@" (like "@${agent.name} …"); everything else on the board is notes for people, and no agent answers it. When you tell them how to ask you or a teammate for something next, say to start it with "@" and the name.`,
     "Your reply is one to three short sentences, like a teammate standing at the whiteboard: warm and direct, no markdown, no preamble. Say what you did or found, with any link that matters.",
     "Work you make (a post, copy, a plan, research findings, a summary, steps) goes in a card with add_card: one card per piece of work, written in full. Keep the reply to a line about it. Questions and asks for advice get a straight answer in the reply, and no cards.",
     "Be brief: the board is everyone's shared space, and every card costs them room and attention. Do exactly what was asked, at the size it was asked. Don't add drafts, examples, templates or trackers they didn't ask for; if one would help, offer it in a few words.",
