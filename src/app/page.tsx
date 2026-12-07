@@ -4,7 +4,6 @@ import { ArrowRight, CalendarCheck, Check, ChevronDown, Globe, ImageIcon, PenLin
 import { Logo, LogoMark, GithubMark } from "@/components/brand/logo";
 import { Pom } from "@/components/canvas/pom";
 import { HeroDemo } from "@/components/landing/hero-demo";
-import { Showcase } from "@/components/landing/showcase";
 import { features, PAID_PLANS, PLANS, TRIAL_OPEN } from "@/convex/plans";
 
 const GITHUB = "https://github.com/NathanTDL/pompi_agents";
@@ -17,7 +16,6 @@ export default function Home() {
     <div className="pompi-grain min-h-dvh overflow-x-hidden bg-[#FAF9F6] text-ink">
       <Nav />
       <Hero />
-      <Examples />
       <Steps />
       <Needs />
       <Team />
@@ -73,7 +71,6 @@ function Nav() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <Logo />
         <nav className="hidden items-center gap-8 text-[14px] font-medium text-ink-2 md:flex">
-          <a href="#examples" className="hover:text-ink">Examples</a>
           <a href="#how" className="hover:text-ink">How it works</a>
           <a href="#pricing" className="hover:text-ink">Pricing</a>
           <a href="#faq" className="hover:text-ink">FAQ</a>
@@ -114,8 +111,8 @@ function Hero() {
         <div className="mt-9 flex animate-fade-up flex-col items-center [animation-delay:200ms]">
           <div className="flex flex-wrap items-center justify-center gap-3">
             <StartButton big />
-            <a href="#examples" className="inline-flex h-14 items-center rounded-full px-5 text-[15px] font-semibold text-ink hover:bg-black/[0.05]">
-              See examples
+            <a href="#how" className="inline-flex h-14 items-center rounded-full px-5 text-[15px] font-semibold text-ink hover:bg-black/[0.05]">
+              See how it works
             </a>
           </div>
           <Reassure />
@@ -186,23 +183,6 @@ function AppChrome() {
   );
 }
 
-/* ---------------- examples ---------------- */
-
-function Examples() {
-  return (
-    <section id="examples" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-32 sm:px-8">
-      <div className="text-center">
-        <Tag>Examples</Tag>
-        <H2 className="mx-auto mt-4 max-w-3xl">
-          A site that looks like yours, <span className="text-black/35">not a template.</span>
-        </H2>
-        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Every site starts from what you show the team: the sites you like, your photos and your own words. So no two come out the same.</p>
-      </div>
-      <Showcase />
-    </section>
-  );
-}
-
 /* ---------------- how it works ---------------- */
 
 function Steps() {
@@ -267,7 +247,7 @@ function Steps() {
     },
   ];
   return (
-    <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-32 sm:px-8">
+    <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-28 sm:px-8">
       <div className="text-center">
         <Tag>How it works</Tag>
         <H2 className="mx-auto mt-4 max-w-3xl">
@@ -618,7 +598,7 @@ function FinalCta() {
 
 function Footer() {
   const cols = [
-    { title: "Product", links: [["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"], ["FAQ", "#faq"]] },
+    { title: "Product", links: [["How it works", "#how"], ["Pricing", "#pricing"], ["FAQ", "#faq"]] },
     { title: "Open source", links: [["GitHub", GITHUB], ["Report an issue", `${GITHUB}/issues`], ["MIT license", `${GITHUB}/blob/main/LICENSE`]] },
     { title: "Account", links: [["Sign in", "/login"], ["Your boards", "/app"]] },
   ];
